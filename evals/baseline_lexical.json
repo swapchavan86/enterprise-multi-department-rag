@@ -1,0 +1,69 @@
+{
+  "ai_provider": "local",
+  "mode": "offline",
+  "results": {
+    "recursive": {
+      "cases": 40,
+      "k": 6,
+      "recall@6": 0.912,
+      "mrr": 0.7,
+      "routing_accuracy": 0.971,
+      "answer_rate": 0.912,
+      "no_answer_accuracy": 1.0,
+      "groundedness": null,
+      "retrieval_misses": [
+        "q09",
+        "q12",
+        "q25"
+      ],
+      "usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0
+      }
+    },
+    "fixed": {
+      "cases": 40,
+      "k": 6,
+      "recall@6": 0.882,
+      "mrr": 0.704,
+      "routing_accuracy": 0.971,
+      "answer_rate": 0.882,
+      "no_answer_accuracy": 1.0,
+      "groundedness": null,
+      "retrieval_misses": [
+        "q09",
+        "q12",
+        "q25",
+        "q33"
+      ],
+      "usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0
+      }
+    },
+    "heading": {
+      "cases": 40,
+      "k": 6,
+      "recall@6": 0.941,
+      "mrr": 0.735,
+      "routing_accuracy": 0.971,
+      "answer_rate": 0.912,
+      "no_answer_accuracy": 1.0,
+      "groundedness": null,
+      "retrieval_misses": [
+        "q09",
+        "q20"
+      ],
+      "usage": {
+        "model_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "model_latency_ms": 0
+      }
+    }
+  }
+}

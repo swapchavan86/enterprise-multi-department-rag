@@ -1,0 +1,18 @@
+subscription_id          = "00000000-0000-0000-0000-000000000000"
+tenant_id                = "00000000-0000-0000-0000-000000000000"
+environment              = "dev"
+location                 = "centralindia"
+resource_group_name      = "rg-rag-e2e-dev"
+storage_account_name     = "REPLACE_WITH_UNIQUE_STORAGE_NAME"
+search_service_name       = "srch-mdrag-dev01"
+document_intelligence_name = "di-mdrag-dev01"
+key_vault_name            = "kv-mdrag-dev01"
+app_insights_name         = "appi-mdrag-dev01"
+log_analytics_name        = "law-mdrag-dev01"
+managed_identity_name     = "id-mdrag-dev01"
+entra_api_identifier_uri = "api://multidepartment-rag-dev"
+
+# Replace with real Entra user/group object IDs when assigning department roles.
+entra_role_assignments = [
+  # { principal_object_id = "00000000-0000-0000-0000-000000000000", role_value = "rag.admin" }
+]

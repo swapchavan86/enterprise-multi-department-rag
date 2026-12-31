@@ -1,0 +1,58 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "value": "centralindia"
+    },
+    "environment": {
+      "value": "dev"
+    },
+    "storageAccountName": {
+      "value": "REPLACE_WITH_UNIQUE_STORAGE_NAME"
+    },
+    "searchServiceName": {
+      "value": "srch-mdrag-dev01"
+    },
+    "documentIntelligenceName": {
+      "value": "di-mdrag-dev01"
+    },
+    "keyVaultName": {
+      "value": "kv-mdrag-dev01"
+    },
+    "logAnalyticsName": {
+      "value": "law-mdrag-dev01"
+    },
+    "appInsightsName": {
+      "value": "appi-mdrag-dev01"
+    },
+    "managedIdentityName": {
+      "value": "id-mdrag-dev01"
+    },
+    "tags": {
+      "value": {
+        "portfolio-project": "azure-multidept-rag",
+        "portfolio-test": "true",
+        "environment": "dev",
+        "managed-by": "arm",
+        "project": "azure-multidept-rag",
+        "portfolio": "true"
+      }
+    },
+    "deployEntraApplications": {
+      "value": false
+    },
+    "searchSku": {
+      "value": "basic"
+    },
+    "documentIntelligenceSku": {
+      "value": "S0"
+    },
+    "storageReplicationType": {
+      "value": "LRS"
+    },
+    "logRetentionDays": {
+      "value": 30
+    }
+  }
+}

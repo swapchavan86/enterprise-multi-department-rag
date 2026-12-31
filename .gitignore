@@ -1,0 +1,29 @@
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+crash.log
+crash.*.log
+
+# Azure credentials and local environment
+.env
+.env.*
+!.env.example
+
+# Local mode data and test output
+.local/
+.coverage
+.ruff_cache/

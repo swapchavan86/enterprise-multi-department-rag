@@ -1,0 +1,90 @@
+x-local-env: &local-env
+  APP_MODE: local
+  AI_PROVIDER: local
+  SEARCH_BACKEND: local
+  LOCAL_SEARCH_PATH: /data/search.sqlite3
+  AUTH_MODE: local
+  LOCAL_DEMO_TOKEN: local-development-token-change-before-sharing-000
+  MALWARE_SCAN_ENABLED: "false"
+  INGESTION_QUEUE_ENABLED: "true"
+  # Azurite's published development account; it is not a secret.
+  AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;QueueEndpoint=http://azurite:10001/devstoreaccount1;
+
+services:
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.33.0
+    command: ["azurite", "--blobHost", "0.0.0.0", "--queueHost", "0.0.0.0", "--location", "/data", "--skipApiVersionCheck"]
+    ports:
+      - "10000:10000"
+      - "10001:10001"
+    volumes:
+      - azurite-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('net').connect(10000,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  clamav:
+    image: clamav/clamav:1.4
+    profiles: ["scan"]
+    ports:
+      - "3310:3310"
+    healthcheck:
+      test: ["CMD-SHELL", "echo PING | nc -w 2 127.0.0.1 3310 | grep -q PONG"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+  mail:
+    image: axllent/mailpit:v1.21
+    profiles: ["mail"]
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build: .
+    environment: *local-env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - local-data:/data
+    depends_on:
+      azurite:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+  ingestion-worker:
+    build: .
+    command: ["python", "-m", "backend.ingestion.worker"]
+    environment: *local-env
+    volumes:
+      - local-data:/data
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_healthy
+  ui:
+    build: .
+    command: ["streamlit", "run", "frontend/app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    environment:
+      AUTH_MODE: local
+      RAG_API_URL: http://api:8000
+      RAG_API_TOKEN: local-development-token-change-before-sharing-000
+    ports:
+      - "127.0.0.1:8501:8501"
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  azurite-data:
+  local-data:

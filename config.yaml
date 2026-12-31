@@ -1,0 +1,10 @@
+quality:
+  min_confidence: 0.75
+  # Scores are deterministic completeness/structure heuristics, not calibrated probabilities.
+providers:
+  azure_document_intelligence:
+    enabled: true
+  gemini:
+    enabled: true
+  anthropic:
+    enabled: true

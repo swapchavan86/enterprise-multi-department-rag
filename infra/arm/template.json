@@ -1,0 +1,694 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "deployEntraApplications": {
+      "type": "bool",
+      "defaultValue": false,
+      "metadata": {
+        "description": "Create Entra API and Streamlit app registrations using a pre-authorized user-assigned managed identity."
+      }
+    },
+    "entraProvisioningIdentityResourceId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Resource ID of a user-assigned managed identity with Microsoft Graph Application.ReadWrite.All permission and admin consent."
+      }
+    },
+    "entraTenantId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Microsoft Entra tenant ID."
+      }
+    },
+    "entraApiDisplayName": {
+      "type": "string",
+      "defaultValue": "MultiDepartmentRag-API"
+    },
+    "entraClientDisplayName": {
+      "type": "string",
+      "defaultValue": "MultiDepartmentRag-Streamlit"
+    },
+    "entraRedirectUri": {
+      "type": "string",
+      "defaultValue": "http://localhost:8501"
+    },
+    "entraRoleAssignments": {
+      "type": "array",
+      "defaultValue": [],
+      "metadata": {
+        "description": "Optional app role assignments. Each item uses principalObjectId and roleValue; assign Entra security groups where possible."
+      }
+    },
+    "entraProvisioningIdentityClientId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Client ID of the same user-assigned managed identity specified by entraProvisioningIdentityResourceId. Required by the deployment preflight."
+      }
+    },
+    "documentIntelligenceName": {
+      "type": "String"
+    },
+    "searchServiceName": {
+      "type": "String"
+    },
+    "storageAccountName": {
+      "type": "String"
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "centralindia"
+    },
+    "environment": {
+      "type": "string",
+      "defaultValue": "dev"
+    },
+    "keyVaultName": {
+      "type": "string"
+    },
+    "logAnalyticsName": {
+      "type": "string"
+    },
+    "appInsightsName": {
+      "type": "string"
+    },
+    "managedIdentityName": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "object",
+      "defaultValue": {
+        "portfolio-project": "azure-multidept-rag",
+        "portfolio-test": "true",
+        "environment": "dev",
+        "managed-by": "arm",
+        "project": "azure-multidept-rag",
+        "portfolio": "true"
+      }
+    },
+    "searchSku": {
+      "type": "string",
+      "defaultValue": "basic"
+    },
+    "documentIntelligenceSku": {
+      "type": "string",
+      "defaultValue": "S0"
+    },
+    "storageReplicationType": {
+      "type": "string",
+      "defaultValue": "LRS"
+    },
+    "logRetentionDays": {
+      "type": "int",
+      "defaultValue": 30
+    }
+  },
+  "resources": [
+    {
+      "apiVersion": "2026-09-15-preview",
+      "kind": "FormRecognizer",
+      "location": "[parameters('location')]",
+      "name": "[parameters('documentIntelligenceName')]",
+      "properties": {
+        "a365LoggingEnabled": true,
+        "allowProjectManagement": false,
+        "publicNetworkAccess": "Enabled"
+      },
+      "sku": {
+        "name": "[parameters('documentIntelligenceSku')]"
+      },
+      "type": "Microsoft.CognitiveServices/accounts",
+      "tags": "[parameters('tags')]"
+    },
+    {
+      "apiVersion": "2026-11-01",
+      "location": "[parameters('location')]",
+      "name": "[parameters('searchServiceName')]",
+      "properties": {
+        "authOptions": {
+          "aadOrApiKey": {
+            "aadAuthFailureMode": "http401WithBearerChallenge"
+          }
+        },
+        "computeType": "Default",
+        "dataExfiltrationProtections": [],
+        "disableLocalAuth": false,
+        "encryptionWithCmk": {
+          "enforcement": "Unspecified"
+        },
+        "endpoint": "[concat('https://', parameters('searchServiceName'), '.search.windows.net')]",
+        "hostingMode": "default",
+        "knowledgeRetrieval": "free",
+        "networkRuleSet": {
+          "bypass": "None",
+          "ipRules": []
+        },
+        "partitionCount": 1,
+        "publicNetworkAccess": "Enabled",
+        "replicaCount": 1,
+        "semanticSearch": "free",
+        "upgradeAvailable": "notAvailable"
+      },
+      "sku": {
+        "name": "[parameters('searchSku')]"
+      },
+      "type": "Microsoft.Search/searchServices",
+      "tags": "[parameters('tags')]"
+    },
+    {
+      "apiVersion": "2026-09-01",
+      "kind": "StorageV2",
+      "location": "[parameters('location')]",
+      "name": "[parameters('storageAccountName')]",
+      "properties": {
+        "accessTier": "Hot",
+        "allowBlobPublicAccess": false,
+        "allowCrossTenantDelegationSas": false,
+        "allowCrossTenantReplication": false,
+        "encryption": {
+          "keySource": "Microsoft.Storage",
+          "services": {
+            "blob": {
+              "enabled": true,
+              "keyType": "Account"
+            },
+            "file": {
+              "enabled": true,
+              "keyType": "Account"
+            }
+          }
+        },
+        "minimumTlsVersion": "TLS1_2",
+        "networkAcls": {
+          "bypass": "None",
+          "defaultAction": "Allow",
+          "ipRules": [],
+          "ipv6Rules": [],
+          "virtualNetworkRules": []
+        },
+        "supportsHttpsTrafficOnly": true
+      },
+      "sku": {
+        "name": "[concat('Standard_', parameters('storageReplicationType'))]",
+        "tier": "Standard"
+      },
+      "type": "Microsoft.Storage/storageAccounts",
+      "tags": "[parameters('tags')]"
+    },
+    {
+      "apiVersion": "2026-09-01",
+      "dependsOn": [
+        "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
+      ],
+      "name": "[concat(parameters('storageAccountName'), '/default')]",
+      "properties": {
+        "cors": {
+          "corsRules": []
+        },
+        "deleteRetentionPolicy": {
+          "enabled": true,
+          "days": 7,
+          "allowPermanentDelete": false
+        },
+        "staticWebsite": {
+          "enabled": false
+        },
+        "isVersioningEnabled": true,
+        "containerDeleteRetentionPolicy": {
+          "enabled": true,
+          "days": 7
+        }
+      },
+      "sku": {
+        "name": "Standard_LRS",
+        "tier": "Standard"
+      },
+      "type": "Microsoft.Storage/storageAccounts/blobServices"
+    },
+    {
+      "apiVersion": "2026-09-01",
+      "dependsOn": [
+        "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
+      ],
+      "name": "[concat(parameters('storageAccountName'), '/default')]",
+      "properties": {
+        "cors": {
+          "corsRules": []
+        }
+      },
+      "type": "Microsoft.Storage/storageAccounts/queueServices"
+    },
+    {
+      "apiVersion": "2026-09-01",
+      "dependsOn": [
+        "[resourceId('Microsoft.Storage/storageAccounts/blobServices', parameters('storageAccountName'), 'default')]",
+        "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
+      ],
+      "name": "[concat(parameters('storageAccountName'), '/default/documents')]",
+      "properties": {
+        "defaultEncryptionScope": "$account-encryption-key",
+        "denyEncryptionScopeOverride": false,
+        "immutableStorageWithVersioning": {
+          "enabled": false
+        },
+        "publicAccess": "None"
+      },
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers"
+    },
+    {
+      "apiVersion": "2026-09-01",
+      "dependsOn": [
+        "[resourceId('Microsoft.Storage/storageAccounts/queueServices', parameters('storageAccountName'), 'default')]",
+        "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
+      ],
+      "name": "[concat(parameters('storageAccountName'), '/default/document-ingestion')]",
+      "properties": {
+        "metadata": {}
+      },
+      "type": "Microsoft.Storage/storageAccounts/queueServices/queues"
+    },
+    {
+      "type": "Microsoft.Resources/deploymentScripts",
+      "apiVersion": "2023-08-01",
+      "name": "entra-app-registration-provisioning",
+      "condition": "[parameters('deployEntraApplications')]",
+      "location": "[resourceGroup().location]",
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": {
+          "[parameters('entraProvisioningIdentityResourceId')]": {}
+        }
+      },
+      "kind": "AzureCLI",
+      "properties": {
+        "azCliVersion": "2.67.0",
+        "scriptContent": "set -euo pipefail\n\nif [ -z \"${ENTRA_TENANT_ID}\" ]; then\n  echo \"ENTRA_TENANT_ID is required.\" >&2\n  exit 1\nfi\nif [ -z \"${IDENTITY_CLIENT_ID}\" ] || [ -z \"${IDENTITY_RESOURCE_ID}\" ]; then\n  echo \"Both the user-assigned managed identity resource ID and client ID are required.\" >&2\n  exit 1\nfi\nACTUAL_PRINCIPAL_ID=\"$(az identity show --ids \"$IDENTITY_RESOURCE_ID\" --query principalId -o tsv)\"\nACTUAL_CLIENT_ID=\"$(az identity show --ids \"$IDENTITY_RESOURCE_ID\" --query clientId -o tsv)\"\nif [ -z \"$ACTUAL_PRINCIPAL_ID\" ] || [ \"$ACTUAL_PRINCIPAL_ID\" = \"None\" ] || [ \"$ACTUAL_CLIENT_ID\" != \"$IDENTITY_CLIENT_ID\" ]; then\n  echo \"The supplied identity resource ID/client ID pair could not be validated.\" >&2\n  exit 1\nfi\n# Confirm that the deployment script can obtain a Microsoft Graph token.\naz account get-access-token --resource https://graph.microsoft.com --query accessToken -o tsv >/dev/null\nGRAPH_SP_ID=\"$(az ad sp show --id 00000003-0000-0000-c000-000000000000 --query id -o tsv)\"\nfor GRAPH_ROLE_ID in 1bfefb4e-e0b5-418b-a88f-73c46d2cc8e9 06b708a9-e830-4db3-a914-8e69da51d44f 62a82d76-70ea-41e2-9197-370581804d09; do\n  COUNT=\"$(az rest --method GET --uri \"https://graph.microsoft.com/v1.0/servicePrincipals/$GRAPH_SP_ID/appRoleAssignedTo\" --query \"length(value[?principalId=='$ACTUAL_PRINCIPAL_ID' && appRoleId=='$GRAPH_ROLE_ID'])\" -o tsv)\"\n  if [ \"$COUNT\" != \"1\" ]; then\n    echo \"Managed identity is missing required admin-consented Graph app role $GRAPH_ROLE_ID. Grant Application.ReadWrite.All, AppRoleAssignment.ReadWrite.All and Group.ReadWrite.All, then retry.\" >&2\n    exit 1\n  fi\ndone\n\nAPI_APP_ID=\"$(az ad app list --display-name \"$API_NAME\" --query '[0].appId' -o tsv)\"\nif [ -z \"$API_APP_ID\" ] || [ \"$API_APP_ID\" = \"None\" ]; then\n  API_APP_ID=\"$(az ad app create --display-name \"$API_NAME\" --sign-in-audience AzureADMyOrg --query appId -o tsv)\"\nfi\nAPI_OBJECT_ID=\"$(az ad app show --id \"$API_APP_ID\" --query id -o tsv)\"\n\nSCOPE_ID=\"77777777-7777-4777-8777-777777777777\"\nADMIN_ROLE_ID=\"11111111-1111-4111-8111-111111111111\"\nEMPLOYEE_ROLE_ID=\"22222222-2222-4222-8222-222222222222\"\nIT_ROLE_ID=\"33333333-3333-4333-8333-333333333333\"\nHEALTH_ROLE_ID=\"44444444-4444-4444-8444-444444444444\"\nHR_ROLE_ID=\"55555555-5555-4555-8555-555555555555\"\nFINANCE_ROLE_ID=\"66666666-6666-4666-8666-666666666666\"\n\nAPI_BODY=\"$(cat <<EOF\n{\n  \"identifierUris\": [\"api://$API_APP_ID\"],\n  \"api\": {\n    \"requestedAccessTokenVersion\": 2,\n    \"oauth2PermissionScopes\": [{\n      \"adminConsentDescription\": \"Allow the application to access the Multi-Department RAG API as the signed-in user.\",\n      \"adminConsentDisplayName\": \"Access Multi-Department RAG API\",\n      \"id\": \"$SCOPE_ID\",\n      \"isEnabled\": true,\n      \"type\": \"User\",\n      \"userConsentDescription\": \"Allow this application to access the Multi-Department RAG API on your behalf.\",\n      \"userConsentDisplayName\": \"Access Multi-Department RAG API\",\n      \"value\": \"access_as_user\"\n    }]\n  },\n  \"appRoles\": [\n    {\"allowedMemberTypes\":[\"User\"],\"description\":\"Administrator: upload and search across all departments.\",\"displayName\":\"RAG Administrator\",\"id\":\"$ADMIN_ROLE_ID\",\"isEnabled\":true,\"value\":\"rag.admin\"},\n    {\"allowedMemberTypes\":[\"User\"],\"description\":\"Employee: chat across all departments; no document upload.\",\"displayName\":\"RAG Employee\",\"id\":\"$EMPLOYEE_ROLE_ID\",\"isEnabled\":true,\"value\":\"rag.employee\"},\n    {\"allowedMemberTypes\":[\"User\"],\"description\":\"Upload and search IT department documents.\",\"displayName\":\"RAG IT Department\",\"id\":\"$IT_ROLE_ID\",\"isEnabled\":true,\"value\":\"rag.department.it\"},\n    {\"allowedMemberTypes\":[\"User\"],\"description\":\"Upload and search Health department documents.\",\"displayName\":\"RAG Health Department\",\"id\":\"$HEALTH_ROLE_ID\",\"isEnabled\":true,\"value\":\"rag.department.health\"},\n    {\"allowedMemberTypes\":[\"User\"],\"description\":\"Upload and search HR department documents.\",\"displayName\":\"RAG HR Department\",\"id\":\"$HR_ROLE_ID\",\"isEnabled\":true,\"value\":\"rag.department.hr\"},\n    {\"allowedMemberTypes\":[\"User\"],\"description\":\"Upload and search Finance department documents.\",\"displayName\":\"RAG Finance Department\",\"id\":\"$FINANCE_ROLE_ID\",\"isEnabled\":true,\"value\":\"rag.department.finance\"}\n  ]\n}\nEOF\n)\"\naz rest --method PATCH --uri \"https://graph.microsoft.com/v1.0/applications/$API_OBJECT_ID\" --headers \"Content-Type=application/json\" --body \"$API_BODY\"\naz ad sp show --id \"$API_APP_ID\" >/dev/null 2>&1 || az ad sp create --id \"$API_APP_ID\" >/dev/null\nAPI_SP_ID=\"$(az ad sp show --id \"$API_APP_ID\" --query id -o tsv)\"\n\nensure_group_role() {\n  local group_name=\"$1\"\n  local mail_nickname=\"$2\"\n  local role_id=\"$3\"\n  local group_id\n  group_id=\"$(az ad group list --filter \"displayName eq '$group_name'\" --query '[0].id' -o tsv)\"\n  if [ -z \"$group_id\" ] || [ \"$group_id\" = \"None\" ]; then\n    group_id=\"$(az ad group create --display-name \"$group_name\" --mail-nickname \"$mail_nickname\" --security-enabled true --query id -o tsv)\"\n  fi\n  if [ -z \"$group_id\" ] || [ \"$group_id\" = \"None\" ]; then\n    echo \"Could not create or locate Entra group $group_name.\" >&2\n    exit 1\n  fi\n  local security_enabled\n  security_enabled=\"$(az ad group show --group \"$group_id\" --query securityEnabled -o tsv)\"\n  if [ \"$security_enabled\" != \"true\" ]; then\n    echo \"Entra group $group_name is not a security group.\" >&2\n    exit 1\n  fi\n  local existing\n  existing=\"$(az rest --method GET --uri \"https://graph.microsoft.com/v1.0/servicePrincipals/$API_SP_ID/appRoleAssignedTo\" --query \"length(value[?principalId=='$group_id' && appRoleId=='$role_id'])\" -o tsv)\"\n  if [ \"$existing\" = \"0\" ]; then\n    az rest --method POST --uri \"https://graph.microsoft.com/v1.0/servicePrincipals/$API_SP_ID/appRoleAssignedTo\" --headers \"Content-Type=application/json\" --body \"{\\\"principalId\\\":\\\"$group_id\\\",\\\"resourceId\\\":\\\"$API_SP_ID\\\",\\\"appRoleId\\\":\\\"$role_id\\\"}\" >/dev/null\n  fi\n  echo \"$group_id\"\n}\n\nADMIN_GROUP_ID=\"$(ensure_group_role \"RAG-Administrators\" \"rag-administrators\" \"$ADMIN_ROLE_ID\")\"\nEMPLOYEE_GROUP_ID=\"$(ensure_group_role \"RAG-Employees\" \"rag-employees\" \"$EMPLOYEE_ROLE_ID\")\"\nIT_GROUP_ID=\"$(ensure_group_role \"RAG-IT\" \"rag-it\" \"$IT_ROLE_ID\")\"\nHEALTH_GROUP_ID=\"$(ensure_group_role \"RAG-Health\" \"rag-health\" \"$HEALTH_ROLE_ID\")\"\nHR_GROUP_ID=\"$(ensure_group_role \"RAG-HR\" \"rag-hr\" \"$HR_ROLE_ID\")\"\nFINANCE_GROUP_ID=\"$(ensure_group_role \"RAG-Finance\" \"rag-finance\" \"$FINANCE_ROLE_ID\")\"\n\nif [ -n \"$ENTRA_ROLE_ASSIGNMENTS\" ] && [ \"$ENTRA_ROLE_ASSIGNMENTS\" != \"[]\" ]; then\n  for assignment in $(echo \"$ENTRA_ROLE_ASSIGNMENTS\" | jq -c '.[]'); do\n    PRINCIPAL_ID=\"$(echo \"$assignment\" | jq -r '.principalObjectId')\"\n    ROLE_VALUE=\"$(echo \"$assignment\" | jq -r '.roleValue')\"\n    case \"$ROLE_VALUE\" in\n      rag.admin) ROLE_ID=\"$ADMIN_ROLE_ID\" ;;\n      rag.employee) ROLE_ID=\"$EMPLOYEE_ROLE_ID\" ;;\n      rag.department.it) ROLE_ID=\"$IT_ROLE_ID\" ;;\n      rag.department.health) ROLE_ID=\"$HEALTH_ROLE_ID\" ;;\n      rag.department.hr) ROLE_ID=\"$HR_ROLE_ID\" ;;\n      rag.department.finance) ROLE_ID=\"$FINANCE_ROLE_ID\" ;;\n      *) echo \"Unsupported Entra app role: $ROLE_VALUE\" >&2; exit 1 ;;\n    esac\n    EXISTING=\"$(az rest --method GET --uri \"https://graph.microsoft.com/v1.0/servicePrincipals/$API_SP_ID/appRoleAssignedTo\" --query \"value[?principalId=='$PRINCIPAL_ID' && appRoleId=='$ROLE_ID'] | length(@)\" -o tsv)\"\n    if [ \"$EXISTING\" = \"0\" ]; then\n      ASSIGNMENT_BODY=\"$(cat <<EOF\n{\"principalId\":\"$PRINCIPAL_ID\",\"resourceId\":\"$API_SP_ID\",\"appRoleId\":\"$ROLE_ID\"}\nEOF\n)\"\n      az rest --method POST --uri \"https://graph.microsoft.com/v1.0/servicePrincipals/$API_SP_ID/appRoleAssignedTo\" --headers \"Content-Type=application/json\" --body \"$ASSIGNMENT_BODY\"\n    fi\n  done\nfi\n\nCLIENT_APP_ID=\"$(az ad app list --display-name \"$CLIENT_NAME\" --query '[0].appId' -o tsv)\"\nif [ -z \"$CLIENT_APP_ID\" ] || [ \"$CLIENT_APP_ID\" = \"None\" ]; then\n  CLIENT_APP_ID=\"$(az ad app create --display-name \"$CLIENT_NAME\" --sign-in-audience AzureADMyOrg --query appId -o tsv)\"\nfi\nCLIENT_OBJECT_ID=\"$(az ad app show --id \"$CLIENT_APP_ID\" --query id -o tsv)\"\nCLIENT_BODY=\"$(cat <<EOF\n{\n  \"isFallbackPublicClient\": true,\n  \"publicClient\": {\"redirectUris\":[\"$REDIRECT_URI\"]},\n  \"requiredResourceAccess\": [{\n    \"resourceAppId\": \"$API_APP_ID\",\n    \"resourceAccess\": [{\"id\":\"$SCOPE_ID\",\"type\":\"Scope\"}]\n  }]\n}\nEOF\n)\"\naz rest --method PATCH --uri \"https://graph.microsoft.com/v1.0/applications/$CLIENT_OBJECT_ID\" --headers \"Content-Type=application/json\" --body \"$CLIENT_BODY\"\naz ad sp show --id \"$CLIENT_APP_ID\" >/dev/null 2>&1 || az ad sp create --id \"$CLIENT_APP_ID\" >/dev/null\n\ncat > \"$AZ_SCRIPTS_OUTPUT_PATH\" <<EOF\n{\n  \"tenantId\": \"$ENTRA_TENANT_ID\",\n  \"apiClientId\": \"$API_APP_ID\",\n  \"apiAudience\": \"$API_APP_ID\",\n  \"apiIdentifierUri\": \"api://$API_APP_ID\",\n  \"apiScope\": \"api://$API_APP_ID/access_as_user\",\n  \"frontendClientId\": \"$CLIENT_APP_ID\",\n  \"issuer\": \"https://login.microsoftonline.com/$ENTRA_TENANT_ID/v2.0\",\n  \"jwksUrl\": \"https://login.microsoftonline.com/$ENTRA_TENANT_ID/discovery/v2.0/keys\",\n  \"roleIds\": {\n    \"rag.admin\":\"$ADMIN_ROLE_ID\",\n    \"rag.employee\":\"$EMPLOYEE_ROLE_ID\",\n    \"rag.department.it\":\"$IT_ROLE_ID\",\n    \"rag.department.health\":\"$HEALTH_ROLE_ID\",\n    \"rag.department.hr\":\"$HR_ROLE_ID\",\n    \"rag.department.finance\":\"$FINANCE_ROLE_ID\"\n  },\n  \"groupIds\": {\n    \"administrators\":\"$ADMIN_GROUP_ID\",\n    \"employees\":\"$EMPLOYEE_GROUP_ID\",\n    \"it\":\"$IT_GROUP_ID\",\n    \"health\":\"$HEALTH_GROUP_ID\",\n    \"hr\":\"$HR_GROUP_ID\",\n    \"finance\":\"$FINANCE_GROUP_ID\"\n  }\n}\nEOF\n",
+        "timeout": "PT30M",
+        "retentionInterval": "P1D",
+        "cleanupPreference": "OnSuccess",
+        "forceUpdateTag": "entra-app-roles-v1",
+        "environmentVariables": [
+          {
+            "name": "API_NAME",
+            "value": "[parameters('entraApiDisplayName')]"
+          },
+          {
+            "name": "CLIENT_NAME",
+            "value": "[parameters('entraClientDisplayName')]"
+          },
+          {
+            "name": "REDIRECT_URI",
+            "value": "[parameters('entraRedirectUri')]"
+          },
+          {
+            "name": "ENTRA_TENANT_ID",
+            "value": "[parameters('entraTenantId')]"
+          },
+          {
+            "name": "ENTRA_ROLE_ASSIGNMENTS",
+            "value": "[string(parameters('entraRoleAssignments'))]"
+          },
+          {
+            "name": "IDENTITY_RESOURCE_ID",
+            "value": "[parameters('entraProvisioningIdentityResourceId')]"
+          },
+          {
+            "name": "IDENTITY_CLIENT_ID",
+            "value": "[parameters('entraProvisioningIdentityClientId')]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+      "apiVersion": "2026-09-01",
+      "name": "[concat(parameters('storageAccountName'), '/default/pending')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Storage/storageAccounts/blobServices', parameters('storageAccountName'), 'default')]"
+      ],
+      "properties": {
+        "publicAccess": "None"
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+      "apiVersion": "2026-09-01",
+      "name": "[concat(parameters('storageAccountName'), '/default/archive')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Storage/storageAccounts/blobServices', parameters('storageAccountName'), 'default')]"
+      ],
+      "properties": {
+        "publicAccess": "None"
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+      "apiVersion": "2026-09-01",
+      "name": "[concat(parameters('storageAccountName'), '/default/status')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Storage/storageAccounts/blobServices', parameters('storageAccountName'), 'default')]"
+      ],
+      "properties": {
+        "publicAccess": "None"
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+      "apiVersion": "2026-09-01",
+      "name": "[concat(parameters('storageAccountName'), '/default/outbox')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Storage/storageAccounts/blobServices', parameters('storageAccountName'), 'default')]"
+      ],
+      "properties": {
+        "publicAccess": "None"
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
+      "apiVersion": "2026-09-01",
+      "name": "[concat(parameters('storageAccountName'), '/default/locks')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Storage/storageAccounts/blobServices', parameters('storageAccountName'), 'default')]"
+      ],
+      "properties": {
+        "publicAccess": "None"
+      }
+    },
+    {
+      "type": "Microsoft.Storage/storageAccounts/queueServices/queues",
+      "apiVersion": "2026-09-01",
+      "name": "[concat(parameters('storageAccountName'), '/default/document-ingestion-deadletter')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Storage/storageAccounts/queueServices', parameters('storageAccountName'), 'default')]"
+      ],
+      "properties": {
+        "metadata": {}
+      }
+    },
+    {
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "apiVersion": "2023-01-31",
+      "name": "[parameters('managedIdentityName')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]"
+    },
+    {
+      "type": "Microsoft.KeyVault/vaults",
+      "apiVersion": "2023-07-01",
+      "name": "[parameters('keyVaultName')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "tenantId": "[subscription().tenantId]",
+        "sku": {
+          "family": "A",
+          "name": "standard"
+        },
+        "enableRbacAuthorization": true,
+        "enableSoftDelete": true,
+        "softDeleteRetentionInDays": 7,
+        "enablePurgeProtection": false,
+        "enabledForDeployment": false,
+        "enabledForDiskEncryption": false,
+        "enabledForTemplateDeployment": false,
+        "publicNetworkAccess": "Enabled",
+        "accessPolicies": []
+      }
+    },
+    {
+      "type": "Microsoft.OperationalInsights/workspaces",
+      "apiVersion": "2023-09-01",
+      "name": "[parameters('logAnalyticsName')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "properties": {
+        "sku": {
+          "name": "PerGB2018"
+        },
+        "retentionInDays": "[parameters('logRetentionDays')]",
+        "features": {
+          "enableLogAccessUsingOnlyResourcePermissions": true
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Insights/components",
+      "apiVersion": "2020-02-02",
+      "name": "[parameters('appInsightsName')]",
+      "location": "[parameters('location')]",
+      "kind": "web",
+      "tags": "[parameters('tags')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsName'))]"
+      ],
+      "properties": {
+        "Application_Type": "web",
+        "WorkspaceResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsName'))]",
+        "Request_Source": "rest",
+        "RetentionInDays": "[parameters('logRetentionDays')]"
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName')), reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId, 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')]",
+      "scope": "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName'))]",
+        "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
+      ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')]",
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName')), reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId, '974c5e8b-45b9-4653-ba55-5f855dd0fb88')]",
+      "scope": "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName'))]",
+        "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
+      ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '974c5e8b-45b9-4653-ba55-5f855dd0fb88')]",
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceId('Microsoft.Search/searchServices', parameters('searchServiceName')), reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId, '8ebe5a00-799e-43f5-93ac-243d3dce84a7')]",
+      "scope": "[resourceId('Microsoft.Search/searchServices', parameters('searchServiceName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName'))]",
+        "[resourceId('Microsoft.Search/searchServices', parameters('searchServiceName'))]"
+      ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '8ebe5a00-799e-43f5-93ac-243d3dce84a7')]",
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceId('Microsoft.CognitiveServices/accounts', parameters('documentIntelligenceName')), reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId, 'a97b65f3-24c7-4388-baec-2e87135dc908')]",
+      "scope": "[resourceId('Microsoft.CognitiveServices/accounts', parameters('documentIntelligenceName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName'))]",
+        "[resourceId('Microsoft.CognitiveServices/accounts', parameters('documentIntelligenceName'))]"
+      ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'a97b65f3-24c7-4388-baec-2e87135dc908')]",
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName')), reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId, '4633458b-17de-408a-b874-0445c86b69e6')]",
+      "scope": "[resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName'))]",
+        "[resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName'))]"
+      ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '4633458b-17de-408a-b874-0445c86b69e6')]",
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "type": "Microsoft.Insights/diagnosticSettings",
+      "apiVersion": "2021-05-01-preview",
+      "name": "send-search-logs-to-law",
+      "scope": "[resourceId('Microsoft.Search/searchServices', parameters('searchServiceName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Search/searchServices', parameters('searchServiceName'))]",
+        "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsName'))]"
+      ],
+      "properties": {
+        "workspaceId": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsName'))]",
+        "logs": [
+          {
+            "category": "OperationLogs",
+            "enabled": true
+          }
+        ],
+        "metrics": [
+          {
+            "category": "AllMetrics",
+            "enabled": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Insights/diagnosticSettings",
+      "apiVersion": "2021-05-01-preview",
+      "name": "send-document-intelligence-logs-to-law",
+      "scope": "[resourceId('Microsoft.CognitiveServices/accounts', parameters('documentIntelligenceName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.CognitiveServices/accounts', parameters('documentIntelligenceName'))]",
+        "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsName'))]"
+      ],
+      "properties": {
+        "workspaceId": "[resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsName'))]",
+        "logs": [
+          {
+            "category": "Audit",
+            "enabled": true
+          },
+          {
+            "category": "RequestResponse",
+            "enabled": true
+          }
+        ],
+        "metrics": [
+          {
+            "category": "AllMetrics",
+            "enabled": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceId('Microsoft.Search/searchServices', parameters('searchServiceName')), reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId, '7ca78c08-252a-4471-8644-bb5ff32d4ba0')]",
+      "scope": "[resourceId('Microsoft.Search/searchServices', parameters('searchServiceName'))]",
+      "dependsOn": [
+        "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName'))]",
+        "[resourceId('Microsoft.Search/searchServices', parameters('searchServiceName'))]"
+      ],
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7ca78c08-252a-4471-8644-bb5ff32d4ba0')]",
+        "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId]",
+        "principalType": "ServicePrincipal"
+      }
+    }
+  ],
+  "variables": {},
+  "outputs": {
+    "resourceGroupName": {
+      "type": "string",
+      "value": "[resourceGroup().name]"
+    },
+    "storageAccountName": {
+      "type": "string",
+      "value": "[parameters('storageAccountName')]"
+    },
+    "storageBlobEndpoint": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName')), '2026-09-01').primaryEndpoints.blob]"
+    },
+    "storageQueueEndpoint": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName')), '2026-09-01').primaryEndpoints.queue]"
+    },
+    "searchServiceName": {
+      "type": "string",
+      "value": "[parameters('searchServiceName')]"
+    },
+    "searchEndpoint": {
+      "type": "string",
+      "value": "[concat('https://', parameters('searchServiceName'), '.search.windows.net')]"
+    },
+    "documentIntelligenceEndpoint": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.CognitiveServices/accounts', parameters('documentIntelligenceName')), '2026-09-15-preview').endpoint]"
+    },
+    "keyVaultName": {
+      "type": "string",
+      "value": "[parameters('keyVaultName')]"
+    },
+    "keyVaultUri": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.KeyVault/vaults', parameters('keyVaultName')), '2023-07-01').vaultUri]"
+    },
+    "logAnalyticsWorkspaceId": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.OperationalInsights/workspaces', parameters('logAnalyticsName')), '2023-09-01').customerId]"
+    },
+    "appInsightsConnectionString": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Insights/components', parameters('appInsightsName')), '2020-02-02').ConnectionString]"
+    },
+    "workloadIdentityClientId": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').clientId]"
+    },
+    "workloadIdentityPrincipalId": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId]"
+    },
+    "entraApiClientId": {
+      "condition": "[parameters('deployEntraApplications')]",
+      "type": "string",
+      "value": "[reference('entra-app-registration-provisioning').outputs.apiClientId]"
+    },
+    "entraFrontendClientId": {
+      "condition": "[parameters('deployEntraApplications')]",
+      "type": "string",
+      "value": "[reference('entra-app-registration-provisioning').outputs.frontendClientId]"
+    },
+    "entraApiAudience": {
+      "condition": "[parameters('deployEntraApplications')]",
+      "type": "string",
+      "value": "[reference('entra-app-registration-provisioning').outputs.apiAudience]"
+    },
+    "entraApiScope": {
+      "condition": "[parameters('deployEntraApplications')]",
+      "type": "string",
+      "value": "[reference('entra-app-registration-provisioning').outputs.apiScope]"
+    },
+    "entraIssuer": {
+      "condition": "[parameters('deployEntraApplications')]",
+      "type": "string",
+      "value": "[reference('entra-app-registration-provisioning').outputs.issuer]"
+    },
+    "entraJwksUrl": {
+      "condition": "[parameters('deployEntraApplications')]",
+      "type": "string",
+      "value": "[reference('entra-app-registration-provisioning').outputs.jwksUrl]"
+    },
+    "entraRoleIds": {
+      "condition": "[parameters('deployEntraApplications')]",
+      "type": "object",
+      "value": "[reference('entra-app-registration-provisioning').outputs.roleIds]"
+    },
+    "entraGroupIds": {
+      "condition": "[parameters('deployEntraApplications')]",
+      "type": "object",
+      "value": "[reference('entra-app-registration-provisioning').outputs.groupIds]"
+    }
+  }
+}

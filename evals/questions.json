@@ -1,0 +1,353 @@
+{
+ "version": 1,
+ "cases": [
+  {
+   "id": "q01",
+   "question": "Can someone approve their own expense claim?",
+   "department": "Finance",
+   "source_file": "Finance_Financial_Control_Procurement_and_Reporting_Policy_v1.0.pdf",
+   "evidence": [
+    "No individual may approve their own expense claim"
+   ]
+  },
+  {
+   "id": "q02",
+   "question": "How should a change to a supplier's bank details be verified?",
+   "department": "Finance",
+   "source_file": "Finance_Financial_Control_Procurement_and_Reporting_Policy_v1.0.pdf",
+   "evidence": [
+    "independently verified using a trusted contact method"
+   ]
+  },
+  {
+   "id": "q03",
+   "question": "When must a purchase order be approved?",
+   "department": "Finance",
+   "source_file": "Finance_Financial_Control_Procurement_and_Reporting_Policy_v1.0.pdf",
+   "evidence": [
+    "Purchase orders shall be approved before the organization commits"
+   ]
+  },
+  {
+   "id": "q04",
+   "question": "Is it allowed to split a transaction to stay under an approval limit?",
+   "department": "Finance",
+   "source_file": "Finance_Financial_Control_Procurement_and_Reporting_Policy_v1.0.pdf",
+   "evidence": [
+    "Transactions shall not be split to avoid approval thresholds"
+   ]
+  },
+  {
+   "id": "q05",
+   "question": "What is a three-way match?",
+   "department": "Finance",
+   "source_file": "Finance_Financial_Control_Procurement_and_Reporting_Policy_v1.0.pdf",
+   "evidence": [
+    "Comparison of purchase order, receipt evidence, and supplier invoice"
+   ]
+  },
+  {
+   "id": "q06",
+   "question": "Who is accountable for the financial control framework?",
+   "department": "Finance",
+   "source_file": "Finance_Financial_Control_Procurement_and_Reporting_Policy_v1.0.pdf",
+   "evidence": [
+    "Chief Financial Officer (CFO) is accountable"
+   ]
+  },
+  {
+   "id": "q07",
+   "question": "Can a manager approve their own compensation change?",
+   "department": "HR",
+   "source_file": "HR_Employee_Lifecycle_and_Workplace_Conduct_Policy_v1.0.pdf",
+   "evidence": [
+    "A manager shall not approve their own compensation"
+   ]
+  },
+  {
+   "id": "q08",
+   "question": "Who should review a disciplinary appeal?",
+   "department": "HR",
+   "source_file": "HR_Employee_Lifecycle_and_Workplace_Conduct_Policy_v1.0.pdf",
+   "evidence": [
+    "appropriately independent decision-maker"
+   ]
+  },
+  {
+   "id": "q09",
+   "question": "What must offboarding cover when someone leaves?",
+   "department": "HR",
+   "source_file": "HR_Employee_Lifecycle_and_Workplace_Conduct_Policy_v1.0.pdf",
+   "evidence": [
+    "revocation of physical and logical access"
+   ]
+  },
+  {
+   "id": "q10",
+   "question": "What should a flexible work arrangement define?",
+   "department": "HR",
+   "source_file": "HR_Employee_Lifecycle_and_Workplace_Conduct_Policy_v1.0.pdf",
+   "evidence": [
+    "Flexible work arrangements shall define expected availability"
+   ]
+  },
+  {
+   "id": "q11",
+   "question": "Can managers install their own tools to monitor remote staff?",
+   "department": "HR",
+   "source_file": "HR_Remote_Work_Guidelines.pdf",
+   "evidence": [
+    "Managers must not install their own tracking tools"
+   ]
+  },
+  {
+   "id": "q12",
+   "question": "What should an employee do before working from another country?",
+   "department": "HR",
+   "source_file": "HR_Remote_Work_Guidelines.pdf",
+   "evidence": [
+    "provide HR with dates and intended work jurisdiction"
+   ]
+  },
+  {
+   "id": "q13",
+   "question": "How should a remote worker record a call that runs past the end of the shift?",
+   "department": "HR",
+   "source_file": "HR_Remote_Work_Guidelines.pdf",
+   "evidence": [
+    "Record the additional 18 minutes"
+   ]
+  },
+  {
+   "id": "q14",
+   "question": "Where should the top of the monitor be positioned?",
+   "department": "HR",
+   "source_file": "HR_Remote_Work_Guidelines.pdf",
+   "evidence": [
+    "at or just below eye level"
+   ]
+  },
+  {
+   "id": "q15",
+   "question": "May family members use my work session?",
+   "department": "HR",
+   "source_file": "HR_Remote_Work_Guidelines.pdf",
+   "evidence": [
+    "Family members and visitors must never use a work session"
+   ]
+  },
+  {
+   "id": "q16",
+   "question": "What should be done if a charger becomes unusually hot?",
+   "department": "HR",
+   "source_file": "HR_Remote_Work_Guidelines.pdf",
+   "evidence": [
+    "Stop using it, move away if unsafe and contact IT"
+   ]
+  },
+  {
+   "id": "q17",
+   "question": "What information should employers ordinarily receive from clinicians?",
+   "department": "Health",
+   "source_file": "Health_Information_Protection_and_Occupational_Health_Policy_v1.0.pdf",
+   "evidence": [
+    "functional recommendations, such as work restrictions"
+   ]
+  },
+  {
+   "id": "q18",
+   "question": "How should paper health records be disposed of?",
+   "department": "Health",
+   "source_file": "Health_Information_Protection_and_Occupational_Health_Policy_v1.0.pdf",
+   "evidence": [
+    "Paper records shall be securely destroyed"
+   ]
+  },
+  {
+   "id": "q19",
+   "question": "When must a suspected loss of health information be reported?",
+   "department": "Health",
+   "source_file": "Health_Information_Protection_and_Occupational_Health_Policy_v1.0.pdf",
+   "evidence": [
+    "reported immediately through approved incident channels"
+   ]
+  },
+  {
+   "id": "q20",
+   "question": "How often is the health information policy reviewed?",
+   "department": "Health",
+   "source_file": "Health_Information_Protection_and_Occupational_Health_Policy_v1.0.pdf",
+   "evidence": [
+    "reviewed at least annually"
+   ]
+  },
+  {
+   "id": "q21",
+   "question": "When can an employee return after a respiratory illness?",
+   "department": "Health",
+   "source_file": "Health_Viral_Outbreak_SOP.pdf",
+   "evidence": [
+    "both for at least 24 hours"
+   ]
+  },
+  {
+   "id": "q22",
+   "question": "How long must norovirus patients avoid handling food?",
+   "department": "Health",
+   "source_file": "Health_Viral_Outbreak_SOP.pdf",
+   "evidence": [
+    "at least 48 hours after symptoms stop"
+   ]
+  },
+  {
+   "id": "q23",
+   "question": "How many air changes per hour should occupied rooms aim for?",
+   "department": "Health",
+   "source_file": "Health_Viral_Outbreak_SOP.pdf",
+   "evidence": [
+    "at least 5 air changes per hour"
+   ]
+  },
+  {
+   "id": "q24",
+   "question": "What alcohol content should hand sanitizer have?",
+   "department": "Health",
+   "source_file": "Health_Viral_Outbreak_SOP.pdf",
+   "evidence": [
+    "at least 60% alcohol"
+   ]
+  },
+  {
+   "id": "q25",
+   "question": "What should happen if an employee has chest pain at work?",
+   "department": "Health",
+   "source_file": "Health_Viral_Outbreak_SOP.pdf",
+   "evidence": [
+    "warrants immediate emergency medical attention"
+   ]
+  },
+  {
+   "id": "q26",
+   "question": "When is multi-factor authentication required?",
+   "department": "IT",
+   "source_file": "IT_Enterprise_Technology_Governance_and_Security_Policy_v1.0.pdf",
+   "evidence": [
+    "Multi-factor authentication shall be required for remote access"
+   ]
+  },
+  {
+   "id": "q27",
+   "question": "How often must privileged access be reviewed?",
+   "department": "IT",
+   "source_file": "IT_Enterprise_Technology_Governance_and_Security_Policy_v1.0.pdf",
+   "evidence": [
+    "at least quarterly for privileged access"
+   ]
+  },
+  {
+   "id": "q28",
+   "question": "What are the categories of production changes?",
+   "department": "IT",
+   "source_file": "IT_Enterprise_Technology_Governance_and_Security_Policy_v1.0.pdf",
+   "evidence": [
+    "Changes shall be categorized as standard, normal, or emergency"
+   ]
+  },
+  {
+   "id": "q29",
+   "question": "What does RTO mean?",
+   "department": "IT",
+   "source_file": "IT_Enterprise_Technology_Governance_and_Security_Policy_v1.0.pdf",
+   "evidence": [
+    "target time to restore a service after disruption"
+   ]
+  },
+  {
+   "id": "q30",
+   "question": "What should I do if my laptop shows a ransom demand?",
+   "department": "IT",
+   "source_file": "IT_Security_Virus_Policy.pdf",
+   "evidence": [
+    "Do not interact with a ransom demand"
+   ]
+  },
+  {
+   "id": "q31",
+   "question": "Should a ransom be paid?",
+   "department": "IT",
+   "source_file": "IT_Security_Virus_Policy.pdf",
+   "evidence": [
+    "must not reply, negotiate or authorize payment"
+   ]
+  },
+  {
+   "id": "q32",
+   "question": "Can I check the contents of a USB drive I found?",
+   "department": "IT",
+   "source_file": "IT_Security_Virus_Policy.pdf",
+   "evidence": [
+    "Turn found media over to IT without examining its contents"
+   ]
+  },
+  {
+   "id": "q33",
+   "question": "Who can release a recovered system back into production?",
+   "department": "IT",
+   "source_file": "IT_Security_Virus_Policy.pdf",
+   "evidence": [
+    "Only IT may release affected systems for production use"
+   ]
+  },
+  {
+   "id": "q34",
+   "question": "Does a completed backup job prove that data can be recovered?",
+   "department": "IT",
+   "source_file": "IT_Security_Virus_Policy.pdf",
+   "evidence": [
+    "A completed job does not prove recoverability"
+   ]
+  },
+  {
+   "id": "n01",
+   "question": "What is the company's maternity bonus amount in rupees?",
+   "department": null,
+   "source_file": null,
+   "evidence": []
+  },
+  {
+   "id": "n02",
+   "question": "Which cafeteria vendor supplies lunch on Fridays?",
+   "department": null,
+   "source_file": null,
+   "evidence": []
+  },
+  {
+   "id": "n03",
+   "question": "What is the current share price of the company?",
+   "department": null,
+   "source_file": null,
+   "evidence": []
+  },
+  {
+   "id": "n04",
+   "question": "How many parking slots are reserved for visitors in Pune?",
+   "department": null,
+   "source_file": null,
+   "evidence": []
+  },
+  {
+   "id": "n05",
+   "question": "What is the Wi-Fi password for the guest network?",
+   "department": null,
+   "source_file": null,
+   "evidence": []
+  },
+  {
+   "id": "n06",
+   "question": "Which mobile phone model is issued to directors?",
+   "department": null,
+   "source_file": null,
+   "evidence": []
+  }
+ ]
+}
