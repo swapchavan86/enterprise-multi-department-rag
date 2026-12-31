@@ -18,7 +18,7 @@ SAMPLE_DOCS = ROOT / "sample_docs"
 
 
 def _normalize(text):
-    return re.sub(r"\\s+", " ", text).casefold()
+    return re.sub(r"\s+", " ", text).casefold()
 
 
 def test_every_expected_phrase_exists_in_its_source_document():
