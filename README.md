@@ -77,10 +77,8 @@ The Search service is provisioned by IaC; the application creates or updates the
 ![Azure AI Search index and indexed chunk metadata](assets/AzureSearchIndex.png)
 
 Deployment guides:
-- [Infrastructure overview and deployment choices](docs/INFRASTRUCTURE_AS_CODE.md)
 - [Terraform deployment guide](infra/terraform/README.md)
 - [ARM deployment guide](infra/arm/README.md)
-- [Microsoft Entra ID setup and role assignments](docs/ENTRA_ID_SETUP.md)
 
 The project includes a cleanup script for its dedicated resource group. The script checks the project ownership tags, lists the resources it plans to delete and asks for a typed confirmation. It does not remove Entra app registrations, service principals or groups at the tenant level. Read the infrastructure guides before using it.
 
@@ -127,7 +125,7 @@ docker compose down -v
 
 ## Run with Azure and hosted models
 
-Use a dedicated non-production subscription and resource group. Follow the [Terraform or ARM deployment guide](docs/INFRASTRUCTURE_AS_CODE.md) and complete the [Entra ID setup](docs/ENTRA_ID_SETUP.md). Then configure the application environment.
+Use a dedicated non-production subscription and resource group. Follow the [Terraform deployment guide](infra/terraform/README.md) or [ARM deployment guide](infra/arm/README.md). Then configure the application environment.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -146,8 +144,6 @@ uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 python -m backend.ingestion.worker
 streamlit run frontend/app.py --server.port 8501
 ```
-
-For a checklist covering upload types, queue processing, document version updates, RBAC and live retrieval, see [Cloud Integration Testing](docs/LOCAL_TESTING.md).
 
 ## API surface
 
@@ -218,6 +214,3 @@ The CI workflow also runs dependency and security checks and validates Terraform
 
 The screenshots in `assets/` are referenced directly from this README. When replacing a screenshot, keep its filename or update the matching Markdown image link in the same commit. Use clear names in lowercase kebab-case for new files. Store the application walkthrough video in `assets/demo/application-demo.mp4`. Avoid committing large raw recordings; compress the video before adding it to the repository. Check every image and video link in the rendered GitHub README after an asset update.
 
-## Further documentation
-
-[Threat model](docs/THREAT_MODEL.md) · [Dependency security](docs/DEPENDENCY_SECURITY.md) · [Branch protection](docs/MAIN_BRANCH_PROTECTION.md) · [Engineering decision records](docs/engineering-decisions)
