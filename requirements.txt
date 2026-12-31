@@ -18,4 +18,4 @@ PyYAML>=6.0.1
 Pillow>=13.0.0
 PyJWT[crypto]>=2.8.0
 msal>=1.40.0
-python-dotenv>=1.0
+python-dotenv>=1.2.5
