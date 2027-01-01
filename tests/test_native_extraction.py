@@ -1,6 +1,8 @@
 import pytest
-from backend.ingestion.preprocessing import validate_upload, prepare_pages
+
+from backend.ingestion.preprocessing import validate_upload
 from backend.ingestion.providers.native import NativeDocumentParser
+
 
 def test_native_txt_extraction_keeps_page_contract():
     result = NativeDocumentParser().parse(b"Company policy text.", "policy.txt")

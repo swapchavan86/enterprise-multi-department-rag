@@ -9,7 +9,6 @@ from pathlib import Path
 from backend.chunking import process_document_chunks
 from backend.ingestion.providers.native import NativeDocumentParser
 
-
 ROOT = Path(__file__).resolve().parents[1]
 DATASET_PATH = Path(__file__).with_name("golden_dataset.json")
 STRATEGIES = ("fixed", "recursive", "heading")

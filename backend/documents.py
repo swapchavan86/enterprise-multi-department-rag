@@ -1,5 +1,5 @@
 """Read-only catalogue of active indexed documents with metadata from Blob Storage."""
-from datetime import timezone
+from datetime import UTC
 
 from azure.storage.blob import BlobServiceClient
 
@@ -59,7 +59,7 @@ def list_indexed_documents(
             properties = blob.get_blob_properties()
             uploaded_at = properties.last_modified
             if uploaded_at and uploaded_at.tzinfo is None:
-                uploaded_at = uploaded_at.replace(tzinfo=timezone.utc)
+                uploaded_at = uploaded_at.replace(tzinfo=UTC)
             size_bytes = getattr(properties, "size", None)
             if size_bytes is None:
                 size_bytes = getattr(properties, "content_length", None)

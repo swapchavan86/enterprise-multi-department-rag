@@ -6,7 +6,6 @@ from backend.rag_safety import (
     validate_citations,
 )
 
-
 DOCS = [{
     "id": "chunk-1",
     "department": "HR",

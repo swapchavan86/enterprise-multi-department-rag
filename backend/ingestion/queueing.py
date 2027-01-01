@@ -2,11 +2,11 @@ import hashlib
 import json
 import time
 import uuid
-from datetime import datetime, timedelta, timezone
-from azure.storage.queue import QueueClient
-from azure.storage.queue import TextBase64EncodePolicy, TextBase64DecodePolicy
+from datetime import UTC, datetime, timedelta
+
 from azure.core import MatchConditions
-from azure.core.exceptions import ResourceExistsError, ResourceNotFoundError, ResourceModifiedError
+from azure.core.exceptions import ResourceExistsError, ResourceModifiedError, ResourceNotFoundError
+from azure.storage.queue import QueueClient, TextBase64DecodePolicy, TextBase64EncodePolicy
 
 
 class IngestionQueue:
@@ -54,7 +54,7 @@ class IngestionQueue:
                 properties = blob.get_blob_properties()
                 current = json.loads(blob.download_blob().readall())
                 current.update(status)
-                current["updated_at"] = datetime.now(timezone.utc).isoformat()
+                current["updated_at"] = datetime.now(UTC).isoformat()
                 try:
                     blob.upload_blob(
                         json.dumps(current, ensure_ascii=False),
@@ -66,7 +66,7 @@ class IngestionQueue:
                 except ResourceModifiedError:
                     continue
             except ResourceNotFoundError:
-                current = {**status, "updated_at": datetime.now(timezone.utc).isoformat()}
+                current = {**status, "updated_at": datetime.now(UTC).isoformat()}
                 try:
                     blob.upload_blob(json.dumps(current, ensure_ascii=False), overwrite=False)
                     return
@@ -123,7 +123,7 @@ class IngestionQueue:
             "reason": reason,
             "job_id": job_id,
             "dequeue_count": message.dequeue_count,
-            "dead_lettered_at": datetime.now(timezone.utc).isoformat(),
+            "dead_lettered_at": datetime.now(UTC).isoformat(),
         }))
 
     def enqueue(self, content: bytes, filename: str, department: str,
@@ -196,7 +196,7 @@ class IngestionQueue:
             raise ValueError("retention_days must be at least 1.")
         if max_items < 1:
             raise ValueError("max_items must be at least 1.")
-        cutoff = datetime.now(timezone.utc) - timedelta(days=retention_days)
+        cutoff = datetime.now(UTC) - timedelta(days=retention_days)
         container_client = self.blob_service.get_container_client(self.container)
         removed = 0
         for item in container_client.list_blobs(name_starts_with="ingestion-status/"):
@@ -206,9 +206,9 @@ class IngestionQueue:
             if modified is None:
                 continue
             if modified.tzinfo is None:
-                modified = modified.replace(tzinfo=timezone.utc)
+                modified = modified.replace(tzinfo=UTC)
             else:
-                modified = modified.astimezone(timezone.utc)
+                modified = modified.astimezone(UTC)
             if modified >= cutoff:
                 continue
             try:

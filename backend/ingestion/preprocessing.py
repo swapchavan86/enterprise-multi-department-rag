@@ -1,12 +1,14 @@
-from dataclasses import dataclass, field
 import io
 import mimetypes
 import os
 import zipfile
+from dataclasses import dataclass, field
 from pathlib import PurePosixPath
-import fitz
+
 import docx
+import fitz
 import pypdf
+
 
 @dataclass
 class PageAsset:

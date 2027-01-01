@@ -61,7 +61,9 @@ def build_local_index(strategy: str, path: str) -> None:
             to_legacy_pages(parsed), department, document.name, strategy, "eval")
         for offset in range(0, len(chunks), 64):
             batch = chunks[offset:offset + 64]
-            for chunk, vector in zip(batch, embed_texts([c["content"] for c in batch])):
+            for chunk, vector in zip(
+                batch, embed_texts([c["content"] for c in batch]), strict=False
+            ):
                 chunk["content_vector"] = vector
                 chunk["is_active"] = True
         client.upload_documents(chunks)

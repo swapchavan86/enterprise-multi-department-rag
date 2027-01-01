@@ -1,9 +1,11 @@
 import io
-from azure.core.credentials import AzureKeyCredential
+
 from azure.ai.documentintelligence import DocumentIntelligenceClient
+from azure.core.credentials import AzureKeyCredential
+
 from backend.ingestion.base import BaseDocumentParser
+from backend.ingestion.quality import document_confidence, refresh_page_confidence
 from backend.ingestion.schemas import ExtractedDocument, ExtractedPage, ExtractedTable
-from backend.ingestion.quality import refresh_page_confidence, document_confidence
 
 
 class AzureDocumentIntelligenceParser(BaseDocumentParser):

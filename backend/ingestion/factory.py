@@ -1,6 +1,7 @@
+from backend.ingestion.providers.anthropic import AnthropicVisionParser
 from backend.ingestion.providers.azure_document_intelligence import AzureDocumentIntelligenceParser
 from backend.ingestion.providers.gemini import GeminiVisionParser
-from backend.ingestion.providers.anthropic import AnthropicVisionParser
+
 
 class ParserFactory:
     """Build configured extraction providers without creating clients until needed."""

@@ -1,5 +1,7 @@
 from types import SimpleNamespace
+
 from backend.ingestion.router import FallbackRouter
+
 
 def test_router_uses_native_parser_for_digital_text():
     settings = SimpleNamespace(

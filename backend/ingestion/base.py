@@ -1,5 +1,7 @@
 from abc import ABC, abstractmethod
+
 from backend.ingestion.schemas import ExtractedDocument
+
 
 class BaseDocumentParser(ABC):
     name = "base"

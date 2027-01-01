@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+
 from backend.ingestion.factory import ParserFactory
 
 

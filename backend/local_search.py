@@ -116,7 +116,9 @@ class LocalSearchClient:
             rankings = [overlap]
             if vector_queries:
                 vector = vector_queries[0].vector
-                rankings.append({doc["id"]: sum(a * b for a, b in zip(vector, doc.get("content_vector") or []))
+                rankings.append({doc["id"]: sum(a * b for a, b in zip(
+                    vector, doc.get("content_vector") or [], strict=False
+                ))
                                  for doc in documents})
             for ranking in rankings:
                 ordered = sorted((key for key in ranking if ranking[key] > 0), key=lambda k: (-ranking[k], k))

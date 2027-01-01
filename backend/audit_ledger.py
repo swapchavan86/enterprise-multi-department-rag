@@ -1,6 +1,7 @@
 """Append-only audit and coarse API usage ledger in Azure Blob Storage."""
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from azure.core.exceptions import ResourceExistsError
 
 
@@ -10,7 +11,7 @@ class BlobAuditLedger:
         self.container = container
 
     def record(self, event: dict) -> None:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         day = now.strftime("%Y/%m/%d")
         timestamp = now.isoformat()
         safe_event = {**event, "recorded_at": timestamp}

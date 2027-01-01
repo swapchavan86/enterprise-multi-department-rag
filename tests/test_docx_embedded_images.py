@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+
 from backend.ingestion.preprocessing import PageAsset
 from backend.ingestion.providers import anthropic as anthropic_provider
 from backend.ingestion.providers.anthropic import AnthropicVisionParser

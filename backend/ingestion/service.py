@@ -1,7 +1,7 @@
 import hashlib
-import logging
 import json
-from datetime import datetime, timezone
+import logging
+from datetime import UTC, datetime
 from pathlib import PurePosixPath
 
 from azure.core.exceptions import ResourceExistsError, ResourceNotFoundError
@@ -10,11 +10,11 @@ from azure.storage.blob import BlobServiceClient
 from backend.chunking import process_document_chunks
 from backend.config import settings
 from backend.embeddings import embed_texts
-from backend.search_client import get_search_client
 from backend.ingestion.adapter import to_legacy_pages
 from backend.ingestion.document_lock import DocumentBlobLease
-from backend.ingestion.preprocessing import validate_upload, DocumentValidationError
 from backend.ingestion.malware import scan_content
+from backend.ingestion.preprocessing import DocumentValidationError, validate_upload
+from backend.search_client import get_search_client
 
 logger = logging.getLogger("api.ingestion")
 
@@ -47,7 +47,7 @@ class DocumentIngestionService:
         except ResourceNotFoundError:
             return None
 
-        timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
         safe_name = PurePosixPath(filename).name
         archive_name = (
             f"{self.settings.DOCUMENT_ARCHIVE_PREFIX.strip('/')}/{department}/"
@@ -76,7 +76,7 @@ class DocumentIngestionService:
                chunk_strategy: str = "recursive") -> dict:
         safe_filename = filename.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
         identity = hashlib.sha256(
-            f"{department}\0{safe_filename}".encode("utf-8")
+            f"{department}\0{safe_filename}".encode()
         ).hexdigest()
         lock = DocumentBlobLease(
             self.blob_service,
@@ -105,7 +105,7 @@ class DocumentIngestionService:
 
         content_hash = hashlib.sha256(content).hexdigest()
         promotion_id = hashlib.sha256(
-            f"{department}\\0{filename}".encode("utf-8")
+            f"{department}\\0{filename}".encode()
         ).hexdigest()
         pending_version_name = f"ingestion-promotion-payloads/{promotion_id}/{content_hash}.bin"
         pending_version_blob = self.blob_service.get_blob_client(
@@ -120,7 +120,7 @@ class DocumentIngestionService:
             "department": department, "filename": filename,
             "content_hash": content_hash, "pending_blob": pending_version_name,
             "chunk_strategy": chunk_strategy, "stage": "started",
-            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(UTC).isoformat(),
         }), overwrite=True)
         active_blob = self._active_blob(department, filename)
         previous_hash = None
@@ -180,7 +180,7 @@ class DocumentIngestionService:
             vectors = embed_texts([chunk["content"] for chunk in batch], self.settings)
             if len(vectors) != len(batch):
                 raise RuntimeError("Embedding provider returned an unexpected number of vectors.")
-            for chunk, vector in zip(batch, vectors):
+            for chunk, vector in zip(batch, vectors, strict=False):
                 chunk["content_vector"] = vector
 
         search_batch_size = self.settings.INGESTION_SEARCH_BATCH_SIZE
@@ -199,7 +199,7 @@ class DocumentIngestionService:
             "department": department, "filename": filename,
             "content_hash": content_hash, "pending_blob": pending_version_name,
             "chunk_strategy": chunk_strategy, "stage": "search_staged",
-            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.now(UTC).isoformat(),
         }), overwrite=True)
         archive_path = None
         try:
@@ -223,7 +223,7 @@ class DocumentIngestionService:
                 "department": department, "filename": filename,
                 "content_hash": content_hash, "pending_blob": pending_version_name,
                 "chunk_strategy": chunk_strategy, "stage": "blob_promoted",
-                "updated_at": datetime.now(timezone.utc).isoformat(),
+                "updated_at": datetime.now(UTC).isoformat(),
             }), overwrite=True)
         except Exception:
             logger.exception("document_version_promotion_failed",

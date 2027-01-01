@@ -1,4 +1,3 @@
-import json
 from types import SimpleNamespace
 
 from azure.core import MatchConditions

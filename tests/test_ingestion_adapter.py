@@ -1,5 +1,6 @@
-from backend.ingestion.schemas import ExtractedDocument, ExtractedPage, ExtractedTable
 from backend.ingestion.adapter import to_legacy_pages
+from backend.ingestion.schemas import ExtractedDocument, ExtractedPage, ExtractedTable
+
 
 def test_adapter_preserves_legacy_chunking_contract():
     document = ExtractedDocument(filename="policy.pdf", pages=[

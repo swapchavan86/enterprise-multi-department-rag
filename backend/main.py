@@ -3,18 +3,20 @@ import hashlib
 import logging
 import os
 import time
+
 import yaml
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Depends
-from fastapi.responses import JSONResponse
+from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from starlette.requests import Request
-from backend.shared_rate_limit import BlobRateLimiter
-from backend.audit_ledger import BlobAuditLedger
-from backend.notifications import notify_api_error, notify_ingestion
-from backend.observability import normalize_request_id
-from starlette.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
+from starlette.concurrency import run_in_threadpool
+from starlette.requests import Request
+
+from backend.audit_ledger import BlobAuditLedger
+from backend.azure_search import create_or_update_index
+from backend.config import settings
 from backend.departments import normalize_department
+from backend.documents import list_indexed_documents
 from backend.identity import (
     IdentityContext,
     authorize_chat_scope,
@@ -22,22 +24,22 @@ from backend.identity import (
     authorize_ingestion,
     get_identity,
 )
-from backend.config import settings
-from backend.azure_search import create_or_update_index
-from backend.documents import list_indexed_documents
+from backend.ingestion.logging_config import configure_ingestion_logging
+from backend.ingestion.malware import MalwareDetected, MalwareScanUnavailable, scan_content
+from backend.ingestion.preprocessing import MAX_FILE_BYTES, DocumentValidationError, validate_upload
+from backend.ingestion.queueing import IngestionQueue
+from backend.ingestion.router import FallbackRouter
+from backend.ingestion.service import DocumentIngestionService
+from backend.notifications import notify_api_error, notify_ingestion
+from backend.observability import normalize_request_id
 from backend.rag_engine import (
     ClassificationError,
     classify_query_intent,
     execute_hybrid_search,
     generate_grounded_response,
 )
+from backend.shared_rate_limit import BlobRateLimiter
 from backend.telemetry import configure_tracing, summarize, track_usage
-from backend.ingestion.router import FallbackRouter
-from backend.ingestion.service import DocumentIngestionService
-from backend.ingestion.preprocessing import validate_upload, MAX_FILE_BYTES, DocumentValidationError
-from backend.ingestion.malware import scan_content, MalwareDetected, MalwareScanUnavailable
-from backend.ingestion.queueing import IngestionQueue
-from backend.ingestion.logging_config import configure_ingestion_logging
 
 configure_ingestion_logging()
 configure_tracing()
@@ -131,7 +133,7 @@ async def api_security_middleware(request: Request, call_next):
 
 def load_ingestion_config():
     path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "config.yaml")
-    with open(path, "r", encoding="utf-8") as config_file:
+    with open(path, encoding="utf-8") as config_file:
         return yaml.safe_load(config_file) or {}
 
 
@@ -295,7 +297,10 @@ async def ingest_document(
     try:
         content = await file.read(MAX_FILE_BYTES + 1)
         if len(content) > MAX_FILE_BYTES:
-            raise HTTPException(status_code=413, detail=f"File exceeds the {MAX_FILE_BYTES // (1024 * 1024)} MB ingestion limit.")
+            raise HTTPException(
+                status_code=413,
+                detail=f"File exceeds the {MAX_FILE_BYTES // (1024 * 1024)} MB ingestion limit.",
+            )
         validate_upload(content, filename)
         if queue_service:
             scan_content(
@@ -356,10 +361,13 @@ async def ingest_document(
     except ValueError as exc:
         notify_ingestion(settings, filename=filename, department=notification_department,
                          status="skipped", detail=str(exc))
-        raise HTTPException(status_code=400, detail=str(exc))
-    except Exception:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
         logger.exception("Document ingestion failed")
-        raise HTTPException(status_code=500, detail="Document ingestion failed. Check backend logs for the trace.")
+        raise HTTPException(
+            status_code=500,
+            detail="Document ingestion failed. Check backend logs for the trace.",
+        ) from exc
 
 
 @app.post("/api/ingest/bulk")

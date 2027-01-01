@@ -1,5 +1,7 @@
 from types import SimpleNamespace
+
 from backend.ingestion.providers.azure_document_intelligence import AzureDocumentIntelligenceParser
+
 
 class FakeClient:
     def begin_analyze_document(self, model, body):

@@ -114,6 +114,7 @@ def test_jwt_identity_requires_the_api_delegated_scope(monkeypatch):
     import jwt
     from fastapi import HTTPException
     from fastapi.security import HTTPAuthorizationCredentials
+
     import backend.config as config
     from backend.identity import get_identity
 
