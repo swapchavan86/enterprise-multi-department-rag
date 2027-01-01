@@ -8,7 +8,11 @@ An enterprise-style Retrieval-Augmented Generation (RAG) application for searchi
 
 ### Demo video
 
-https://github.com/user-attachments/assets/d1e105ad-4d42-462c-9d01-8f9bb0008bcb
+
+
+https://github.com/user-attachments/assets/6b5d514f-1068-43f5-aeb8-dfc08af6bdd6
+
+
 
 ### Sign-in and role-aware home
 
