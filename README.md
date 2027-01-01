@@ -70,7 +70,7 @@ flowchart LR
 
 ## Azure infrastructure
 
-The repository includes two ways to deploy the Azure resources: Terraform and ARM. Both templates cover the application infrastructure, including Blob and Queue Storage, Azure AI Search, Document Intelligence, Key Vault, Log Analytics, Application Insights, a user-assigned managed identity and related data-plane role assignments. Terraform also creates the Entra app registrations, delegated API scope, application roles and default security groups. Entra provisioning through ARM is optional and requires an identity with the Microsoft Graph permissions listed in the setup guide.
+The repository includes two ways to deploy the Azure resources: Terraform and ARM. Both templates cover the application infrastructure, including Blob and Queue Storage, Azure AI Search, Document Intelligence, Key Vault, Log Analytics, Application Insights, a user-assigned managed identity and related data-plane role assignments. Terraform also creates the Entra app registrations, delegated API scope, application roles and default security groups. Entra provisioning through ARM is optional and requires an identity with the Microsoft Graph permissions listed in the setup guide. Cloud data-plane access uses Microsoft Entra ID and `DefaultAzureCredential`; Storage shared-key and service API-key authentication are disabled by the IaC templates.
 
 The Search service is provisioned by IaC; the application creates or updates the RAG index schema during API startup.
 
@@ -139,7 +139,17 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Add the required Entra settings, Azure Storage and Search endpoints and credentials, and model provider API keys to the ignored `.env` file. Do not commit secrets, Terraform state, plan files or local variable files.
+Run `az login` before starting a local cloud-mode process. Add the Entra settings, Blob/Queue/Search/Document Intelligence endpoints, optional `AZURE_CLIENT_ID` for a user-assigned identity, and model provider API keys to the ignored `.env` file. Azure credentials are acquired by `DefaultAzureCredential` from the signed-in developer or deployed managed identity. Do not add Azure account keys or service API keys to cloud mode, and do not commit secrets, Terraform state, plan files or local variable files.
+
+`DefaultAzureCredential` supports system-assigned managed identity in Azure-hosted environments, an optional user-assigned identity selected by `AZURE_CLIENT_ID`, and developer authentication through `az login`. The API and ingestion worker each create one process-local shared credential lazily; local mode does not initialize Azure Identity.
+
+Required cloud data-plane roles are scoped to the target resources: Storage Blob Data Contributor, Storage Queue Data Contributor, Search Index Data Contributor, Search Service Contributor for index management, and Cognitive Services User for Document Intelligence. Terraform and ARM accept an optional developer principal object ID to grant the same minimum data-plane roles for local `az login` testing; it is empty by default.
+
+Gemini and Anthropic keys remain external model-provider secrets. In hosted deployments, store them in Azure Key Vault and expose them to the process through the hosting platform's secret integration; this phase does not add a new Key Vault runtime client.
+
+### Manual Azure tenant verification — not run by CI
+
+Before production use, verify in the target tenant that the managed identity exists, its client ID and resource scopes are correct, Blob and Queue data-plane operations work with Entra tokens, Search query and index-management operations work, and Document Intelligence has a custom subdomain and the Cognitive Services User role. Verify the deployed API and worker start in cloud mode, ingest a test document, run a department-filtered query, confirm audit logging, and confirm no account key or service API key is required. Also verify shared-key access is disabled on Storage and local authentication is disabled on Search and Document Intelligence. Local developer testing must use `az login` with only the optional developer assignments configured by Terraform or ARM.
 
 Start the API, worker (when queue ingestion is enabled), and Streamlit UI in separate terminals:
 
@@ -214,8 +224,8 @@ The CI workflow also runs dependency and security checks and validates Terraform
 
 - This repository is a portfolio implementation, not a certified production landing zone.
 - Public network access is enabled by default for the disposable developer environment. Private endpoints, VNet integration, private DNS and network isolation require a separate deployment profile.
-- The current application uses key-based Storage and Search integration. The user-assigned managed identity and related RBAC are provisioned as infrastructure, but local workstation processes do not automatically use that identity; managed-identity-only application access is not yet implemented.
-- Terraform sensitive outputs still reside in Terraform state. Secure and encrypt state, and do not commit state, plan files, `dev.tfvars` or secrets.
+- Real-tenant authentication has not been verified by this repository automation. Complete the Phase 3 tenant checklist before treating the cloud deployment as operational.
+- Terraform state still contains infrastructure metadata and must be secured and encrypted; do not commit state, plan files, `dev.tfvars` or secrets.
 - Gemini and Anthropic projects and API keys are external provider configuration and are not provisioned by Azure IaC.
 - The application does not currently implement conversation memory or response streaming, administrator document deletion, daily model-budget enforcement or immutable audit retention.
 - CI does not run live Azure deployment, hosted model evaluation or browser-based tenant E2E tests.

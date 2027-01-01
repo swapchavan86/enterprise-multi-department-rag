@@ -10,6 +10,8 @@ key_vault_name            = "kv-mdrag-dev01"
 app_insights_name         = "appi-mdrag-dev01"
 log_analytics_name        = "law-mdrag-dev01"
 managed_identity_name     = "id-mdrag-dev01"
+# Optional: grant this Entra user or group the minimum data-plane roles for az login testing.
+developer_principal_object_id = ""
 entra_api_identifier_uri = "api://multidepartment-rag-dev"
 
 # Replace with real Entra user/group object IDs when assigning department roles.

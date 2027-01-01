@@ -3,6 +3,7 @@ from datetime import UTC
 
 from azure.storage.blob import BlobServiceClient
 
+from backend.azure_credentials import get_azure_credential
 from backend.config import settings as default_settings
 from backend.search_client import get_search_client
 
@@ -14,9 +15,15 @@ def list_indexed_documents(
     search_client=None,
 ) -> list[dict]:
     if blob_service is None:
-        blob_service = BlobServiceClient.from_connection_string(
-            app_settings.AZURE_STORAGE_CONNECTION_STRING
-        )
+        if getattr(app_settings, "APP_MODE", "local") == "local":
+            blob_service = BlobServiceClient.from_connection_string(
+                app_settings.AZURE_STORAGE_CONNECTION_STRING
+            )
+        else:
+            blob_service = BlobServiceClient(
+                account_url=app_settings.AZURE_STORAGE_BLOB_ENDPOINT,
+                credential=get_azure_credential(app_settings),
+            )
     if search_client is None:
         search_client = get_search_client(app_settings, read_only=True)
 

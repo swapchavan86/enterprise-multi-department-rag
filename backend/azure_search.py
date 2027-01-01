@@ -1,4 +1,3 @@
-from azure.core.credentials import AzureKeyCredential
 from azure.search.documents.indexes import SearchIndexClient
 from azure.search.documents.indexes.models import (
     HnswAlgorithmConfiguration,
@@ -15,13 +14,14 @@ from azure.search.documents.indexes.models import (
     VectorSearchProfile,
 )
 
+from backend.azure_credentials import get_azure_credential
 from backend.config import settings
 
 
 def get_index_client() -> SearchIndexClient:
     return SearchIndexClient(
         endpoint=settings.AZURE_SEARCH_ENDPOINT,
-        credential=AzureKeyCredential(settings.AZURE_SEARCH_ADMIN_KEY)
+        credential=get_azure_credential(settings),
     )
 
 

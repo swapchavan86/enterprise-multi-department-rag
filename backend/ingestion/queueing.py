@@ -8,26 +8,43 @@ from azure.core import MatchConditions
 from azure.core.exceptions import ResourceExistsError, ResourceModifiedError, ResourceNotFoundError
 from azure.storage.queue import QueueClient, TextBase64DecodePolicy, TextBase64EncodePolicy
 
+from backend.azure_credentials import get_azure_credential
+
+
+def _build_queue_client(settings, queue_name):
+    policies = {
+        "message_encode_policy": TextBase64EncodePolicy(),
+        "message_decode_policy": TextBase64DecodePolicy(),
+    }
+    if getattr(settings, "APP_MODE", "local") == "local":
+        return QueueClient.from_connection_string(
+            settings.AZURE_STORAGE_CONNECTION_STRING, queue_name, **policies
+        )
+    return QueueClient(
+        account_url=settings.AZURE_STORAGE_QUEUE_ENDPOINT,
+        queue_name=queue_name,
+        credential=get_azure_credential(settings),
+        **policies,
+    )
+
 
 class IngestionQueue:
     """Azure Queue Storage dispatcher with Blob Storage-backed job state."""
     def __init__(self, settings, blob_service, queue_client=None, deadletter_queue=None):
         self.settings = settings
         self.blob_service = blob_service
-        self.queue = queue_client or QueueClient.from_connection_string(
-            settings.AZURE_STORAGE_CONNECTION_STRING,
-            settings.AZURE_INGESTION_QUEUE_NAME,
-            message_encode_policy=TextBase64EncodePolicy(),
-            message_decode_policy=TextBase64DecodePolicy(),
+        self.queue = queue_client or _build_queue_client(
+            settings, settings.AZURE_INGESTION_QUEUE_NAME
         )
         self.container = settings.AZURE_BLOB_CONTAINER_NAME
         self.deadletter_queue = deadletter_queue or (
-            queue_client if queue_client is not None else QueueClient.from_connection_string(
-                settings.AZURE_STORAGE_CONNECTION_STRING,
-                getattr(settings, "AZURE_INGESTION_DEADLETTER_QUEUE_NAME",
-                        "document-ingestion-deadletter"),
-                message_encode_policy=TextBase64EncodePolicy(),
-                message_decode_policy=TextBase64DecodePolicy(),
+            queue_client if queue_client is not None else _build_queue_client(
+                settings,
+                getattr(
+                    settings,
+                    "AZURE_INGESTION_DEADLETTER_QUEUE_NAME",
+                    "document-ingestion-deadletter",
+                ),
             )
         )
 

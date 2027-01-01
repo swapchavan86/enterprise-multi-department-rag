@@ -28,21 +28,24 @@ terraform apply rag.tfplan
 
 The root module creates the resource group, Storage Account and private container, ingestion/dead-letter queues, Azure AI Search, Document Intelligence, Key Vault, Log Analytics, Application Insights, a user-assigned workload identity and its data-plane RBAC assignments. It also creates the API and Streamlit Entra app registrations, API scope, six app roles, six default security groups and their app-role assignments, plus optional additional user/group role assignments.
 
-## Outputs and local application configuration
+## Outputs and cloud application configuration
 
 ```powershell
 terraform output
-terraform output -raw storage_connection_string
-terraform output -raw search_admin_key
-terraform output -raw document_intelligence_key
+terraform output -raw storage_blob_endpoint
+terraform output -raw storage_queue_endpoint
+terraform output -raw search_endpoint
+terraform output -raw document_intelligence_endpoint
+terraform output -raw managed_identity_client_id
 ```
 
-These three outputs are sensitive. Do not paste them into chat, commit them, or store them in source control. Put them in the ignored root `.env` file and set:
+Put the endpoints in the ignored root `.env` file and set:
 
-- `AZURE_STORAGE_CONNECTION_STRING` from `storage_connection_string`
+- `AZURE_STORAGE_BLOB_ENDPOINT` from `storage_blob_endpoint`
+- `AZURE_STORAGE_QUEUE_ENDPOINT` from `storage_queue_endpoint`
 - `AZURE_SEARCH_ENDPOINT` from `search_endpoint`
-- `AZURE_SEARCH_ADMIN_KEY` from `search_admin_key`
-- `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT` and `AZURE_DOCUMENT_INTELLIGENCE_KEY` from their outputs
+- `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT` from `document_intelligence_endpoint`
+- `AZURE_CLIENT_ID` from `managed_identity_client_id` only when the process runs with that user-assigned identity
 - `AZURE_BLOB_CONTAINER_NAME=documents`
 - `AZURE_INGESTION_QUEUE_NAME=document-ingestion`
 - `AZURE_INGESTION_DEADLETTER_QUEUE_NAME=document-ingestion-deadletter`
@@ -54,7 +57,7 @@ Set Gemini and Anthropic API keys separately; they are external provider credent
 
 The current AzureAD provider identity must be allowed to create app registrations/service principals, create security groups and assign app roles. The deployment creates RAG-Administrators, RAG-Employees, RAG-IT, RAG-Health, RAG-HR and RAG-Finance; add users to these groups separately. If a group with one of these names already exists in the tenant, import it into this Terraform state or rename the group resource before applying. Use department security-group object IDs in `entra_role_assignments`; do not put user passwords or client secrets in Terraform. The frontend is a public client and does not require a client secret.
 
-The workload managed identity receives Blob, Queue, Search data and service administration, Document Intelligence and Key Vault Secrets User roles. Local VS Code processes do not automatically run as this identity. Grant the signed-in developer identity the corresponding data-plane roles or use the local connection-string/key configuration above.
+The workload managed identity receives Blob, Queue, Search data and service administration, Document Intelligence and Key Vault Secrets User roles. Set `developer_principal_object_id` to a user or group object ID to grant the corresponding minimum data-plane roles for local `az login` testing. It is empty by default; no developer assignment is created unless explicitly configured. Local Azurite development continues to use `APP_MODE=local` and `AZURE_STORAGE_CONNECTION_STRING=UseDevelopmentStorage=true`.
 
 ## Cleanup
 
@@ -72,6 +75,6 @@ Terraform destroy removes only resources tracked in this state. Entra applicatio
 - Gemini and Anthropic are external SaaS providers. Their projects/API keys are configured outside Azure and are not created by this deployment.
 - User/group objects and department memberships are tenant governance decisions. This deployment assigns roles to supplied object IDs; it does not create users or security groups.
 - Network access is public for local development. Private endpoints, VNet integration, private DNS and network isolation are a separate production-hardening phase.
-- Storage/search/Document Intelligence keys are exposed only as sensitive Terraform outputs for the existing local-development app configuration. Sensitive values still reside in Terraform state; secure and encrypt that state.
+- Storage, Search and Document Intelligence local authentication are disabled by this module. The application uses Microsoft Entra ID in cloud mode and does not consume Terraform key outputs.
 - Application Insights and Log Analytics are provisioned, but application SDK instrumentation and diagnostic settings are not enabled automatically by this module.
 - ARM and Terraform are alternative deployment paths. Never deploy both into the same resource group.

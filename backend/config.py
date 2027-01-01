@@ -1,4 +1,5 @@
 from typing import Literal
+from urllib.parse import urlparse
 
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings
@@ -9,7 +10,10 @@ class Settings(BaseSettings):
     AI_PROVIDER: Literal["cloud", "local"] = "cloud"
     SEARCH_BACKEND: Literal["azure", "local"] = "azure"
     LOCAL_SEARCH_PATH: str = ".local/search.sqlite3"
-    AZURE_STORAGE_CONNECTION_STRING: str
+    AZURE_STORAGE_CONNECTION_STRING: str = ""
+    AZURE_STORAGE_BLOB_ENDPOINT: str | None = None
+    AZURE_STORAGE_QUEUE_ENDPOINT: str | None = None
+    AZURE_CLIENT_ID: str | None = None
     AZURE_BLOB_CONTAINER_NAME: str = "documents"
     AZURE_SEARCH_ENDPOINT: str = ""
     AZURE_SEARCH_ADMIN_KEY: str = ""
@@ -25,6 +29,7 @@ class Settings(BaseSettings):
     AZURE_DOCUMENT_INTELLIGENCE_MODEL: str = "prebuilt-layout"
     AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT: str | None = None
     AZURE_DOCUMENT_INTELLIGENCE_KEY: str | None = None
+    AZURE_DOCUMENT_INTELLIGENCE_ENABLED: bool = False
     INGESTION_QUEUE_ENABLED: bool = False
     AZURE_INGESTION_QUEUE_NAME: str = "document-ingestion"
     INGESTION_QUEUE_MAX_DEQUEUE_COUNT: int = Field(default=3, ge=1, le=20)
@@ -93,8 +98,33 @@ class Settings(BaseSettings):
             raise ValueError("Local demo subject, roles, and departments must be configured.")
         if (self.AI_PROVIDER == "local" or self.SEARCH_BACKEND == "local") and self.APP_MODE != "local":
             raise ValueError("Local AI and search backends require APP_MODE=local.")
-        if self.SEARCH_BACKEND == "azure" and not (self.AZURE_SEARCH_ENDPOINT and self.AZURE_SEARCH_ADMIN_KEY):
-            raise ValueError("AZURE_SEARCH_ENDPOINT and AZURE_SEARCH_ADMIN_KEY are required.")
+        if self.APP_MODE == "local" and not self.AZURE_STORAGE_CONNECTION_STRING:
+            raise ValueError("Local mode requires AZURE_STORAGE_CONNECTION_STRING for Azurite or local storage.")
+        if self.APP_MODE == "cloud":
+            endpoints = {
+                "AZURE_STORAGE_BLOB_ENDPOINT": self.AZURE_STORAGE_BLOB_ENDPOINT,
+                "AZURE_SEARCH_ENDPOINT": self.AZURE_SEARCH_ENDPOINT,
+            }
+            if self.INGESTION_QUEUE_ENABLED:
+                endpoints["AZURE_STORAGE_QUEUE_ENDPOINT"] = self.AZURE_STORAGE_QUEUE_ENDPOINT
+            if self.AZURE_DOCUMENT_INTELLIGENCE_ENABLED:
+                endpoints["AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT"] = self.AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT
+            for name, endpoint in endpoints.items():
+                if not endpoint or urlparse(endpoint).scheme != "https" or not urlparse(endpoint).netloc:
+                    raise ValueError(f"{name} must be a valid HTTPS endpoint in cloud mode.")
+            legacy_keys = {
+                "AZURE_STORAGE_CONNECTION_STRING": self.AZURE_STORAGE_CONNECTION_STRING,
+                "AZURE_SEARCH_ADMIN_KEY": self.AZURE_SEARCH_ADMIN_KEY,
+                "AZURE_SEARCH_QUERY_KEY": self.AZURE_SEARCH_QUERY_KEY,
+                "AZURE_DOCUMENT_INTELLIGENCE_KEY": self.AZURE_DOCUMENT_INTELLIGENCE_KEY,
+            }
+            if any(legacy_keys.values()):
+                raise ValueError(
+                    "Cloud mode uses Microsoft Entra ID; remove legacy Azure key "
+                    "and connection-string settings."
+                )
+        elif self.SEARCH_BACKEND == "azure" and not self.AZURE_SEARCH_ENDPOINT:
+            raise ValueError("AZURE_SEARCH_ENDPOINT is required when SEARCH_BACKEND=azure.")
         if self.AI_PROVIDER == "cloud" and not self.ANTHROPIC_API_KEY:
             raise ValueError("ANTHROPIC_API_KEY is required for the Anthropic chat provider.")
         if self.AI_PROVIDER == "cloud" and not self.GEMINI_API_KEY:
