@@ -1,5 +1,7 @@
 from typing import Any
-from pydantic import BaseModel, Field, ConfigDict
+
+from pydantic import BaseModel, ConfigDict, Field
+
 
 class ExtractedTable(BaseModel):
     model_config = ConfigDict(extra="ignore")

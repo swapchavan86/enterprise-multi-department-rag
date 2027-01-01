@@ -1,9 +1,9 @@
 """Deterministic offline retrieval metrics for RAG evaluation."""
 
 import argparse
-from collections.abc import Iterable, Sequence
 import json
 import math
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 

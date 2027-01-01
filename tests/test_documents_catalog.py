@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 from backend.documents import list_indexed_documents
@@ -33,7 +33,7 @@ class FakeBlobService:
 
 
 def test_catalogue_returns_distinct_active_documents_with_blob_metadata():
-    stamp = datetime(2026, 12, 26, 10, 0, tzinfo=timezone.utc)
+    stamp = datetime(2026, 12, 26, 10, 0, tzinfo=UTC)
     search = FakeSearch([
         {"source_file": "policy.pdf", "department": "HR", "document_version": "v1"},
         {"source_file": "policy.pdf", "department": "HR", "document_version": "v1"},

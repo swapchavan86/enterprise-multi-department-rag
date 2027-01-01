@@ -1,10 +1,11 @@
 import logging
 import time
-from backend.ingestion.preprocessing import prepare_pages, DocumentValidationError
-from backend.ingestion.schemas import ExtractedDocument
-from backend.ingestion.providers.native import NativeDocumentParser
+
 from backend.ingestion.factory import ParserFactory
+from backend.ingestion.preprocessing import DocumentValidationError, prepare_pages
+from backend.ingestion.providers.native import NativeDocumentParser
 from backend.ingestion.quality import document_confidence
+from backend.ingestion.schemas import ExtractedDocument
 
 logger = logging.getLogger("ingestion")
 
@@ -66,7 +67,10 @@ class FallbackRouter:
         native = self.native.parse(file_bytes, filename)
         assets = prepare_pages(file_bytes, filename)
         threshold = float(self.config.get("quality", {}).get("min_confidence", 0.75))
-        needs_vision = any(asset.image_bytes or asset.embedded_images for asset in assets) or native.confidence < threshold
+        needs_vision = (
+            any(asset.image_bytes or asset.embedded_images for asset in assets)
+            or native.confidence < threshold
+        )
         if not needs_vision:
             logger.info("document_extracted", extra={"provider_used": "native",
                 "fallback_triggered": False, "overall_confidence": native.confidence,

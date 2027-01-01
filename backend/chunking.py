@@ -1,6 +1,6 @@
-import re
 import hashlib
-from typing import List, Dict, Any
+import re
+from typing import Any
 
 
 def apply_metadata_header(text: str, dept: str, filename: str, page: int) -> str:
@@ -8,7 +8,7 @@ def apply_metadata_header(text: str, dept: str, filename: str, page: int) -> str
     return header + text.strip()
 
 
-def chunk_fixed(text: str, size: int = 500, overlap: int = 50) -> List[str]:
+def chunk_fixed(text: str, size: int = 500, overlap: int = 50) -> list[str]:
     if size <= 0 or overlap < 0 or overlap >= size:
         raise ValueError("size must be positive and overlap must be between 0 and size - 1.")
     chunks = []
@@ -22,7 +22,7 @@ def chunk_fixed(text: str, size: int = 500, overlap: int = 50) -> List[str]:
     return [c for c in chunks if c.strip()]
 
 
-def chunk_recursive(text: str, max_chars: int = 600, overlap: int = 80) -> List[str]:
+def chunk_recursive(text: str, max_chars: int = 600, overlap: int = 80) -> list[str]:
     """Split near natural boundaries, enforce a maximum size, and retain overlap.
 
     Paragraph and sentence boundaries are preferred. A hard character boundary
@@ -76,7 +76,7 @@ def chunk_recursive(text: str, max_chars: int = 600, overlap: int = 80) -> List[
     return chunks
 
 
-def chunk_heading(text: str) -> List[str]:
+def chunk_heading(text: str) -> list[str]:
     pattern = r'(?=(?:^[A-Z0-9\.\s]{3,50}$|^#{1,4}\s+.*))'
     sections = re.split(pattern, text, flags=re.MULTILINE)
     chunks = []
@@ -100,15 +100,15 @@ def chunk_heading(text: str) -> List[str]:
 
 
 def process_document_chunks(
-    pages: List[Dict[str, Any]],
+    pages: list[dict[str, Any]],
     dept: str,
     filename: str,
     strategy: str,
     content_hash: str = "",
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     processed_records = []
     document_key = hashlib.sha256(
-        f"{dept.casefold()}::{filename.casefold()}".encode("utf-8")
+        f"{dept.casefold()}::{filename.casefold()}".encode()
     ).hexdigest()[:16]
     version_key = (content_hash or "legacy")[:16]
 

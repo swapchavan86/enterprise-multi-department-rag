@@ -1,5 +1,7 @@
 from types import SimpleNamespace
+
 import pytest
+
 from backend.embeddings import embed_texts
 
 

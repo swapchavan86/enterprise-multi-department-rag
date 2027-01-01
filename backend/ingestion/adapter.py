@@ -1,5 +1,6 @@
 from backend.ingestion.schemas import ExtractedDocument
 
+
 def to_legacy_pages(document: ExtractedDocument) -> list[dict]:
     """Preserve the page_number/text contract expected by backend.chunking."""
     pages = []

@@ -1,10 +1,12 @@
 import json
+
 from google import genai
 from google.genai import types
+
 from backend.ingestion.base import BaseDocumentParser
 from backend.ingestion.preprocessing import prepare_pages, visual_payloads
+from backend.ingestion.quality import document_confidence, refresh_page_confidence
 from backend.ingestion.schemas import ExtractedDocument, ExtractedPage, ExtractedTable
-from backend.ingestion.quality import refresh_page_confidence, document_confidence
 
 PROMPT = ("Extract all readable text and tables from this document image. Return only JSON "
           "with keys text and tables. tables must be an array of objects with headers "

@@ -1,7 +1,8 @@
 from backend.ingestion.base import BaseDocumentParser
 from backend.ingestion.preprocessing import prepare_pages
+from backend.ingestion.quality import document_confidence, refresh_page_confidence
 from backend.ingestion.schemas import ExtractedDocument, ExtractedPage, ExtractedTable
-from backend.ingestion.quality import refresh_page_confidence, document_confidence
+
 
 class NativeDocumentParser(BaseDocumentParser):
     name = "native"

@@ -1,8 +1,9 @@
 """Authentication and department-level authorization for API requests."""
 
+import secrets
 from dataclasses import dataclass
 from functools import lru_cache
-import secrets
+
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 

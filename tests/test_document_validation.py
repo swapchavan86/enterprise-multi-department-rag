@@ -5,8 +5,8 @@ import pytest
 from pypdf import PdfWriter
 
 from backend.ingestion.preprocessing import (
-    DocumentValidationError,
     MAX_FILE_BYTES,
+    DocumentValidationError,
     prepare_pages,
     validate_upload,
 )

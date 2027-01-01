@@ -1,9 +1,8 @@
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
-import pytest
-from azure.core.exceptions import ResourceExistsError, ResourceNotFoundError, ResourceModifiedError
+from azure.core.exceptions import ResourceExistsError, ResourceModifiedError, ResourceNotFoundError
 
 from backend.ingestion.queueing import IngestionQueue
 
@@ -35,7 +34,7 @@ class FakeBlob:
         self.service.store[self.name] = (
             data.encode("utf-8") if isinstance(data, str) else data
         )
-        self.service.modified[self.name] = datetime.now(timezone.utc)
+        self.service.modified[self.name] = datetime.now(UTC)
         self.service.etags[self.name] = str(int(self.service.etags.get(self.name, "0")) + 1)
 
     def download_blob(self):
@@ -162,7 +161,7 @@ def test_invalid_job_id_returns_not_found_without_blob_lookup():
 def test_cleanup_removes_only_expired_terminal_status_blobs():
     blobs = FakeBlobService()
     dispatcher = _dispatcher(blobs)
-    old = datetime.now(timezone.utc) - timedelta(days=10)
+    old = datetime.now(UTC) - timedelta(days=10)
 
     for name, state in [
         ("ingestion-status/old-completed.json", "completed"),
@@ -171,7 +170,7 @@ def test_cleanup_removes_only_expired_terminal_status_blobs():
         ("ingestion-status/recent-completed.json", "completed"),
     ]:
         blobs.store[name] = json.dumps({"status": state}).encode("utf-8")
-        blobs.modified[name] = old if "old-" in name else datetime.now(timezone.utc)
+        blobs.modified[name] = old if "old-" in name else datetime.now(UTC)
 
     removed = dispatcher.cleanup_expired_status(retention_days=7)
 

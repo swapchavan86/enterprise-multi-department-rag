@@ -7,8 +7,8 @@ from docx import Document
 from PIL import Image
 
 from backend.ingestion.preprocessing import prepare_pages
-from backend.ingestion.providers.native import NativeDocumentParser
 from backend.ingestion.providers.gemini import GeminiVisionParser
+from backend.ingestion.providers.native import NativeDocumentParser
 
 
 def _docx_with_picture() -> bytes:

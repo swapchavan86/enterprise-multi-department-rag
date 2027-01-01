@@ -9,15 +9,15 @@ import uuid
 
 import yaml
 
-from backend.config import settings
 from backend.audit_ledger import BlobAuditLedger
+from backend.config import settings
 from backend.departments import normalize_department
-from backend.ingestion.logging_config import configure_ingestion_logging
-from backend.ingestion.lease import QueueMessageLease
-from backend.ingestion.queueing import IngestionQueue
-from backend.ingestion.preprocessing import DocumentValidationError
-from backend.ingestion.malware import MalwareDetected
 from backend.ingestion.document_lock import DocumentBlobLease, DocumentLockBusy
+from backend.ingestion.lease import QueueMessageLease
+from backend.ingestion.logging_config import configure_ingestion_logging
+from backend.ingestion.malware import MalwareDetected
+from backend.ingestion.preprocessing import DocumentValidationError
+from backend.ingestion.queueing import IngestionQueue
 from backend.ingestion.router import FallbackRouter
 from backend.ingestion.service import DocumentIngestionService
 from backend.notifications import notify_ingestion
@@ -32,7 +32,7 @@ def load_config():
         os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
         "config.yaml",
     )
-    with open(path, "r", encoding="utf-8") as handle:
+    with open(path, encoding="utf-8") as handle:
         return yaml.safe_load(handle) or {}
 
 

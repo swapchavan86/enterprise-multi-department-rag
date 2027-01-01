@@ -1,6 +1,7 @@
+from io import BytesIO
+
 import pytest
 from docx import Document
-from io import BytesIO
 
 from backend.ingestion.preprocessing import validate_upload
 
@@ -35,7 +36,7 @@ def test_upload_validation_rejects_path_components(filename):
 
 
 def test_upload_validation_accepts_utf8_text():
-    assert validate_upload("Policy – café".encode("utf-8"), "policy.txt") == ".txt"
+    assert validate_upload("Policy – café".encode(), "policy.txt") == ".txt"
 
 
 def test_upload_validation_accepts_valid_docx_package():

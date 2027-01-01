@@ -198,9 +198,15 @@ Answer rate indicates that an answer was returned, not that it was correct. The 
 ```bash
 python -m compileall -q backend tests
 python -m pytest --cov=backend --cov-report=term-missing -q
-ruff check backend tests --select E4,E7,E9
+python -m pip install ruff==0.17.8
+ruff --version
+ruff check backend tests evals scripts
 bandit -r backend -ll
 ```
+
+Ruff is pinned to version `0.17.8` in CI and is configured in `ruff.toml` for
+Python 3.11 using the E, F, I, UP and B rule families. Run the Ruff commands
+before committing Python changes.
 
 The CI workflow also runs dependency and security checks and validates Terraform and ARM configuration. Unit tests do not need a live Azure environment or hosted model calls. A passing CI run does not confirm that the application has been deployed or tested end to end in an Azure tenant.
 
