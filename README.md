@@ -84,6 +84,17 @@ Deployment guides:
 - [Terraform deployment guide](infra/terraform/README.md)
 - [ARM deployment guide](infra/arm/README.md)
 
+## Architecture Decision Records
+
+The current implementation decisions are documented in [Architecture Decision Records](docs/adr/):
+
+- [ADR 0001 — Azure AI Search](docs/adr/0001-azure-ai-search.md)
+- [ADR 0002 — Queue Storage for asynchronous ingestion](docs/adr/0002-queue-storage-for-ingestion.md)
+- [ADR 0003 — Keyless Azure identity](docs/adr/0003-keyless-azure-identity.md)
+- [ADR 0004 — Azure cost considerations](docs/adr/0004-azure-cost-considerations.md)
+
+The repository is licensed under the [MIT License](LICENSE). Cost figures in ADR 0004 are marked `TBD` where region, currency, agreement or workload data was not available; they are not billing quotes.
+
 The project includes a cleanup script for its dedicated resource group. The script checks the project ownership tags, lists the resources it plans to delete and asks for a typed confirmation. It does not remove Entra app registrations, service principals or groups at the tenant level. Read the infrastructure guides before using it.
 
 ## Access control
