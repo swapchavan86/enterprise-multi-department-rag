@@ -7,6 +7,7 @@ from pathlib import PurePosixPath
 from azure.core.exceptions import ResourceExistsError, ResourceNotFoundError
 from azure.storage.blob import BlobServiceClient
 
+from backend.azure_credentials import get_azure_credential
 from backend.chunking import process_document_chunks
 from backend.config import settings
 from backend.embeddings import embed_texts
@@ -24,8 +25,15 @@ class DocumentIngestionService:
 
     def __init__(self, app_settings=settings, parser=None):
         self.settings = app_settings
-        self.blob_service = BlobServiceClient.from_connection_string(
-            app_settings.AZURE_STORAGE_CONNECTION_STRING)
+        if getattr(app_settings, "APP_MODE", "local") == "local":
+            self.blob_service = BlobServiceClient.from_connection_string(
+                app_settings.AZURE_STORAGE_CONNECTION_STRING
+            )
+        else:
+            self.blob_service = BlobServiceClient(
+                account_url=app_settings.AZURE_STORAGE_BLOB_ENDPOINT,
+                credential=get_azure_credential(app_settings),
+            )
         self.parser = parser
 
     def ensure_container(self) -> None:

@@ -28,7 +28,7 @@ Resource Group, Storage Account, private Blob containers, ingestion/dead-letter 
 
 ## Outputs
 
-Deployment outputs include service endpoints, resource names, Key Vault URI, monitoring identifiers and workload identity IDs. Resource keys are intentionally not emitted. For local development, retrieve Storage/Search/Document Intelligence credentials through an authorized operator workflow and store them only in the ignored root `.env` file or Key Vault.
+Deployment outputs include service endpoints, resource names, Key Vault URI, monitoring identifiers and workload identity IDs. Resource keys are intentionally not emitted. Configure cloud mode with the endpoint outputs and use `az login` or the deployed managed identity through `DefaultAzureCredential`; local Azurite development remains a separate `APP_MODE=local` path.
 
 ## Cleanup
 

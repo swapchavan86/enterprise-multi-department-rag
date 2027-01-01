@@ -78,6 +78,21 @@
     "managedIdentityName": {
       "type": "string"
     },
+    "developerPrincipalObjectId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Optional Entra user or group object ID for local az login development access. Leave empty to create no developer assignments."
+      }
+    },
+    "developerPrincipalType": {
+      "type": "string",
+      "defaultValue": "User",
+      "allowedValues": ["User", "Group", "ServicePrincipal"],
+      "metadata": {
+        "description": "Principal type for developerPrincipalObjectId when developer access is enabled."
+      }
+    },
     "tags": {
       "type": "object",
       "defaultValue": {
@@ -115,6 +130,8 @@
       "properties": {
         "a365LoggingEnabled": true,
         "allowProjectManagement": false,
+        "customSubDomainName": "[parameters('documentIntelligenceName')]",
+        "disableLocalAuth": true,
         "publicNetworkAccess": "Enabled"
       },
       "sku": {
@@ -128,14 +145,9 @@
       "location": "[parameters('location')]",
       "name": "[parameters('searchServiceName')]",
       "properties": {
-        "authOptions": {
-          "aadOrApiKey": {
-            "aadAuthFailureMode": "http401WithBearerChallenge"
-          }
-        },
         "computeType": "Default",
         "dataExfiltrationProtections": [],
-        "disableLocalAuth": false,
+        "disableLocalAuth": true,
         "encryptionWithCmk": {
           "enforcement": "Unspecified"
         },
@@ -166,6 +178,7 @@
       "properties": {
         "accessTier": "Hot",
         "allowBlobPublicAccess": false,
+        "allowSharedKeyAccess": false,
         "allowCrossTenantDelegationSas": false,
         "allowCrossTenantReplication": false,
         "encryption": {
@@ -593,6 +606,66 @@
         "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7ca78c08-252a-4471-8644-bb5ff32d4ba0')]",
         "principalId": "[reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', parameters('managedIdentityName')), '2023-01-31').principalId]",
         "principalType": "ServicePrincipal"
+      }
+    },
+    {
+      "condition": "[not(equals(parameters('developerPrincipalObjectId'), ''))]",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName')), parameters('developerPrincipalObjectId'), 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')]",
+      "scope": "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]",
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'ba92f5b4-2d11-453d-a403-e96b0029c9fe')]",
+        "principalId": "[parameters('developerPrincipalObjectId')]",
+        "principalType": "[parameters('developerPrincipalType')]"
+      }
+    },
+    {
+      "condition": "[not(equals(parameters('developerPrincipalObjectId'), ''))]",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName')), parameters('developerPrincipalObjectId'), '974c5e8b-45b9-4653-ba55-5f855dd0fb88')]",
+      "scope": "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]",
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '974c5e8b-45b9-4653-ba55-5f855dd0fb88')]",
+        "principalId": "[parameters('developerPrincipalObjectId')]",
+        "principalType": "[parameters('developerPrincipalType')]"
+      }
+    },
+    {
+      "condition": "[not(equals(parameters('developerPrincipalObjectId'), ''))]",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceId('Microsoft.Search/searchServices', parameters('searchServiceName')), parameters('developerPrincipalObjectId'), '8ebe5a00-799e-43f5-93ac-243d3dce84a7')]",
+      "scope": "[resourceId('Microsoft.Search/searchServices', parameters('searchServiceName'))]",
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '8ebe5a00-799e-43f5-93ac-243d3dce84a7')]",
+        "principalId": "[parameters('developerPrincipalObjectId')]",
+        "principalType": "[parameters('developerPrincipalType')]"
+      }
+    },
+    {
+      "condition": "[not(equals(parameters('developerPrincipalObjectId'), ''))]",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceId('Microsoft.Search/searchServices', parameters('searchServiceName')), parameters('developerPrincipalObjectId'), '7ca78c08-252a-4471-8644-bb5ff32d4ba0')]",
+      "scope": "[resourceId('Microsoft.Search/searchServices', parameters('searchServiceName'))]",
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '7ca78c08-252a-4471-8644-bb5ff32d4ba0')]",
+        "principalId": "[parameters('developerPrincipalObjectId')]",
+        "principalType": "[parameters('developerPrincipalType')]"
+      }
+    },
+    {
+      "condition": "[not(equals(parameters('developerPrincipalObjectId'), ''))]",
+      "type": "Microsoft.Authorization/roleAssignments",
+      "apiVersion": "2022-04-01",
+      "name": "[guid(resourceId('Microsoft.CognitiveServices/accounts', parameters('documentIntelligenceName')), parameters('developerPrincipalObjectId'), 'a97b65f3-24c7-4388-baec-2e87135dc908')]",
+      "scope": "[resourceId('Microsoft.CognitiveServices/accounts', parameters('documentIntelligenceName'))]",
+      "properties": {
+        "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'a97b65f3-24c7-4388-baec-2e87135dc908')]",
+        "principalId": "[parameters('developerPrincipalObjectId')]",
+        "principalType": "[parameters('developerPrincipalType')]"
       }
     }
   ],

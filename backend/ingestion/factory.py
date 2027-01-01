@@ -1,3 +1,4 @@
+from backend.azure_credentials import get_azure_credential
 from backend.ingestion.providers.anthropic import AnthropicVisionParser
 from backend.ingestion.providers.azure_document_intelligence import AzureDocumentIntelligenceParser
 from backend.ingestion.providers.gemini import GeminiVisionParser
@@ -15,12 +16,12 @@ class ParserFactory:
             return providers
         azure = self.config.get("azure_document_intelligence", {})
         if (self.settings.AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT
-                and self.settings.AZURE_DOCUMENT_INTELLIGENCE_KEY
+                and getattr(self.settings, "AZURE_DOCUMENT_INTELLIGENCE_ENABLED", True)
                 and azure.get("enabled", True)):
             providers.append(("azure_document_intelligence", lambda: AzureDocumentIntelligenceParser(
                 self.settings.AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT,
-                self.settings.AZURE_DOCUMENT_INTELLIGENCE_KEY,
-                self.settings.AZURE_DOCUMENT_INTELLIGENCE_MODEL)))
+                model=self.settings.AZURE_DOCUMENT_INTELLIGENCE_MODEL,
+                credential=get_azure_credential(self.settings))))
 
         gemini = self.config.get("gemini", {})
         if self.settings.GEMINI_API_KEY and gemini.get("enabled", True):

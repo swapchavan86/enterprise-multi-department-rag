@@ -29,6 +29,12 @@
     "managedIdentityName": {
       "value": "id-mdrag-dev01"
     },
+    "developerPrincipalObjectId": {
+      "value": ""
+    },
+    "developerPrincipalType": {
+      "value": "User"
+    },
     "tags": {
       "value": {
         "portfolio-project": "azure-multidept-rag",

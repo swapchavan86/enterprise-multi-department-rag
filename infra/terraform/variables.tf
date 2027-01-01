@@ -97,6 +97,12 @@ variable "managed_identity_name" {
   default     = ""
 }
 
+variable "developer_principal_object_id" {
+  description = "Optional Entra user or group object ID for local az login development access. Leave empty to create no developer assignments."
+  type        = string
+  default     = ""
+}
+
 variable "search_sku" {
   description = "Azure AI Search SKU. Basic is the portfolio default; Standard is recommended for production scale."
   type        = string

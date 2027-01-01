@@ -20,6 +20,13 @@ locals {
 
   blob_containers = toset(["documents"])
   queues          = toset(["document-ingestion", "document-ingestion-deadletter"])
+  developer_roles = var.developer_principal_object_id == "" ? {} : {
+    storage_blob          = { scope = azurerm_storage_account.main.id, role = "Storage Blob Data Contributor" }
+    storage_queue         = { scope = azurerm_storage_account.main.id, role = "Storage Queue Data Contributor" }
+    search_data           = { scope = azurerm_search_service.main.id, role = "Search Index Data Contributor" }
+    search_service        = { scope = azurerm_search_service.main.id, role = "Search Service Contributor" }
+    document_intelligence = { scope = azurerm_cognitive_account.document_intelligence.id, role = "Cognitive Services User" }
+  }
 }
 
 resource "azurerm_resource_group" "main" {
@@ -39,7 +46,8 @@ resource "azurerm_storage_account" "main" {
   min_tls_version                 = "TLS1_2"
   https_traffic_only_enabled      = true
   allow_nested_items_to_be_public = false
-  shared_access_key_enabled       = true
+  shared_access_key_enabled       = false
+  default_to_oauth_authentication = true
   public_network_access           = var.public_network_access_enabled ? "Enabled" : "Disabled"
   network_rules {
     default_action = "Deny"
@@ -80,7 +88,7 @@ resource "azurerm_search_service" "main" {
   partition_count               = 1
   hosting_mode                  = "default"
   public_network_access_enabled = var.public_network_access_enabled
-  local_authentication_enabled  = true
+  local_authentication_enabled  = false
   semantic_search_sku           = "free"
   tags                          = local.tags
 }
@@ -93,7 +101,7 @@ resource "azurerm_cognitive_account" "document_intelligence" {
   sku_name                      = var.document_intelligence_sku
   custom_subdomain_name         = local.di_name
   public_network_access_enabled = var.public_network_access_enabled
-  local_auth_enabled            = true
+  local_auth_enabled            = false
   tags                          = local.tags
 }
 
@@ -209,4 +217,11 @@ resource "azurerm_role_assignment" "search_service" {
   scope                = azurerm_search_service.main.id
   role_definition_name = "Search Service Contributor"
   principal_id         = azurerm_user_assigned_identity.workload.principal_id
+}
+
+resource "azurerm_role_assignment" "developer" {
+  for_each             = local.developer_roles
+  scope                = each.value.scope
+  role_definition_name = each.value.role
+  principal_id         = var.developer_principal_object_id
 }

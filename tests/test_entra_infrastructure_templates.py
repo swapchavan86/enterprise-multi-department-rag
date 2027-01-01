@@ -54,3 +54,25 @@ def test_terraform_role_assignments_validate_supported_roles_and_duplicates():
         "rag.department.health", "rag.department.hr", "rag.department.finance",
     ):
         assert role in variables
+
+
+def test_storage_search_and_document_intelligence_disable_local_authentication():
+    root = ROOT / "infra"
+    terraform = (root / "terraform" / "main.tf").read_text(encoding="utf-8")
+    arm = json.loads((root / "arm" / "template.json").read_text(encoding="utf-8"))
+    storage = next(resource for resource in arm["resources"] if resource["type"] == "Microsoft.Storage/storageAccounts")
+    search = next(resource for resource in arm["resources"] if resource["type"] == "Microsoft.Search/searchServices")
+    document_intelligence = next(
+        resource for resource in arm["resources"]
+        if resource["type"] == "Microsoft.CognitiveServices/accounts"
+    )
+    assert "shared_access_key_enabled       = false" in terraform
+    assert "default_to_oauth_authentication = true" in terraform
+    assert "local_authentication_enabled  = false" in terraform
+    assert "local_auth_enabled            = false" in terraform
+    assert storage["properties"]["allowSharedKeyAccess"] is False
+    assert search["properties"]["disableLocalAuth"] is True
+    assert document_intelligence["properties"]["disableLocalAuth"] is True
+    assert document_intelligence["properties"]["customSubDomainName"] == (
+        "[parameters('documentIntelligenceName')]"
+    )

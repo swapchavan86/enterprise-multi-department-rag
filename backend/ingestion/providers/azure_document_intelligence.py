@@ -1,8 +1,9 @@
 import io
 
 from azure.ai.documentintelligence import DocumentIntelligenceClient
-from azure.core.credentials import AzureKeyCredential
 
+from backend.azure_credentials import get_azure_credential
+from backend.config import settings as default_settings
 from backend.ingestion.base import BaseDocumentParser
 from backend.ingestion.quality import document_confidence, refresh_page_confidence
 from backend.ingestion.schemas import ExtractedDocument, ExtractedPage, ExtractedTable
@@ -12,9 +13,23 @@ class AzureDocumentIntelligenceParser(BaseDocumentParser):
     """Layout/OCR extraction using Azure AI Document Intelligence."""
     name = "azure_document_intelligence"
 
-    def __init__(self, endpoint: str, api_key: str, model: str = "prebuilt-layout", client=None):
-        self.client = client or DocumentIntelligenceClient(
-            endpoint=endpoint, credential=AzureKeyCredential(api_key))
+    def __init__(
+        self,
+        endpoint: str,
+        api_key: str | None = None,
+        model: str = "prebuilt-layout",
+        client=None,
+        credential=None,
+    ):
+        # api_key remains an accepted compatibility argument for callers that inject a
+        # fake client, but cloud construction is always Microsoft Entra authenticated.
+        del api_key
+        if client is None:
+            credential = credential or get_azure_credential(default_settings)
+            if credential is None:
+                raise ValueError("Document Intelligence requires a cloud TokenCredential.")
+            client = DocumentIntelligenceClient(endpoint=endpoint, credential=credential)
+        self.client = client
         self.model = model
 
     def parse(self, file_bytes: bytes, filename: str) -> ExtractedDocument:
