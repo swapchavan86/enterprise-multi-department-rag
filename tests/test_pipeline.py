@@ -99,15 +99,21 @@ def test_worker_dead_letters_after_final_attempt(service, monkeypatch):
 
 @pytest.fixture
 def api(service, blob_service, monkeypatch):
-    monkeypatch.setattr(main, "ingestion_service", service)
-    monkeypatch.setattr(main, "queue_service", None)
+    original_ingestion_service = main.app.state._state.get("ingestion_service")
+    original_queue_service = main.app.state._state.get("queue_service")
+    main.app.state.ingestion_service = service
+    main.app.state.queue_service = None
     for name in ("_ip_rate_limiter", "_rate_limiter", "_chat_rate_limiter", "_ingest_rate_limiter"):
         monkeypatch.setattr(getattr(main, name), "blob_service", blob_service)
     monkeypatch.setattr(main._audit_ledger, "blob_service", blob_service)
     token = service.settings.LOCAL_DEMO_TOKEN
     client = TestClient(main.app)
     client.headers["Authorization"] = f"Bearer {token}"
-    return client
+    try:
+        yield client
+    finally:
+        main.app.state.ingestion_service = original_ingestion_service
+        main.app.state.queue_service = original_queue_service
 
 
 def _upload(api, content=V1, department="Finance"):
@@ -143,7 +149,7 @@ def test_api_quota_is_per_user(api, monkeypatch):
 def test_api_employee_cannot_read_ingestion_jobs(api, service, monkeypatch):
     dispatcher = _dispatcher(service)
     job = dispatcher.enqueue(V1, "expenses.txt", "Finance")
-    monkeypatch.setattr(main, "queue_service", dispatcher)
+    monkeypatch.setattr(main.app.state, "queue_service", dispatcher)
     assert api.get(f"/api/ingest/status/{job['job_id']}").status_code == 200
     monkeypatch.setattr(service.settings, "LOCAL_DEMO_ROLES", "rag.employee")
     monkeypatch.setattr(service.settings, "LOCAL_DEMO_DEPARTMENTS", "HR")
