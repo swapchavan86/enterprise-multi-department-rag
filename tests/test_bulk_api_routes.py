@@ -1,7 +1,7 @@
 def test_bulk_ingestion_routes_are_registered_before_dynamic_status_route():
     from backend.main import app
 
-    paths = [route.path for route in app.routes]
+    paths = list(app.openapi()["paths"])
     assert "/api/ingest/bulk" in paths
     assert "/api/ingest/status/bulk" in paths
     assert paths.index("/api/ingest/status/bulk") < paths.index("/api/ingest/status/{job_id}")
